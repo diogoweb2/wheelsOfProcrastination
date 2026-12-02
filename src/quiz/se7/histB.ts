@@ -26,6 +26,9 @@ export const HIST_B = [
         ['habitant', 'farmed a strip and paid rent'],
         ['parish priest', 'led the local Catholic church'],
       ], { emoji: '⛪', why: 'Land, farm and parish: the three pillars of life in Lower Canada.' }),
+      choice('In Lower Canada, who held the land and collected the rent?', 'the seigneur', ['the habitant', 'the parish priest', 'the governor'], { emoji: '🏰', why: 'Land, farm and parish: the three pillars of life in Lower Canada.' }),
+      choice('In Lower Canada, who farmed a strip of land and paid rent?', 'the habitant', ['the seigneur', 'the parish priest', 'the governor'], { emoji: '🌾', why: 'Land, farm and parish: the three pillars of life in Lower Canada.' }),
+      choice('In Lower Canada, who led the local Catholic church?', 'the parish priest', ['the seigneur', 'the habitant', 'the governor', 'the militia captain'], { emoji: '⛪', why: 'Land, farm and parish: the three pillars of life in Lower Canada.' }),
     ]],
     ['clearing', {
       explain: [
@@ -108,6 +111,8 @@ export const HIST_B = [
       choice('A farmer wants a road built, but the Family Compact gives the money to a friend. Why can he not vote them out?', 'they were appointed, not elected', ['he is not allowed to own land', 'they lived back in Britain', 'elections were held once a century', 'the seigneur voted in his place'], {
         why: 'This anger is the road to the Rebellions of 1837.',
       }),
+      choice('The Family Compact ran which colony?', 'Upper Canada', ['Lower Canada', 'Nova Scotia', 'New Brunswick'], { emoji: '🎩', why: 'Two colonies, two small groups of friends running them.' }),
+      choice('The Château Clique ran which colony?', 'Lower Canada', ['Upper Canada', 'Nova Scotia', 'New Brunswick'], { emoji: '🎩', why: 'Two colonies, two small groups of friends running them.' }),
     ]],
   ]),
 
@@ -194,6 +199,8 @@ export const HIST_B = [
         emoji: '⏳',
         why: 'August 1812 → April 1813 → August 1814 → December 1814.',
       }),
+      choice('Which came FIRST in the War of 1812?', 'Brock captures Detroit', ['Americans burn York', 'British burn Washington', 'Treaty of Ghent is signed'], { emoji: '⏳', why: 'August 1812 → April 1813 → August 1814 → December 1814.' }),
+      choice('Americans burned York in 1813. Which of these came next?', 'British burn Washington', ['Brock captures Detroit', 'Treaty of Ghent is signed', 'Lord Durham writes his report'], { emoji: '🔥', why: 'April 1813 → August 1814. The British burned Washington the next year, partly as payback for York.' }),
     ]],
     ['who-won', {
       explain: [
@@ -242,6 +249,7 @@ export const HIST_B = [
         emoji: '🚢',
         why: 'It is often called the Great Migration.',
       }),
+      choice('Which of these is a PUSH factor?', 'no jobs at home', ['cheap land in Canada', 'family already in Canada', 'good wages in Canada'], { emoji: '🧳', why: 'Push drives you out. Pull draws you in.' }),
     ]],
     ['famine', {
       explain: [
@@ -391,6 +399,8 @@ export const HIST_B = [
       choice('Where did the Patriotes win their one big battle in 1837?', 'Saint-Denis', ['Saint-Eustache', 'Saint-Charles', 'Queenston', 'York'], {
         why: 'November 1837. They lost Saint-Charles days later, and Saint-Eustache in December.',
       }),
+      choice('Who was William Lyon Mackenzie fighting against?', 'the Family Compact', ['the Château Clique', 'the Patriotes', 'the Americans'], { emoji: '✊', why: 'Two colonies, two rebel leaders, two ruling groups.' }),
+      choice('Who was Louis-Joseph Papineau fighting against?', 'the Château Clique', ['the Family Compact', 'the Patriotes', 'the Americans'], { emoji: '✊', why: 'Papineau led the Patriotes against the ruling group in Lower Canada.' }),
     ]],
     ['compare', {
       explain: [
@@ -433,6 +443,8 @@ export const HIST_B = [
       choice('Who did Britain send after the rebellions to find out what went wrong?', 'Lord Durham', ['Lord Elgin', 'General Brock', 'John Simcoe', 'Guy Carleton'], {
         why: 'He arrived in 1838 and reported in 1839.',
       }),
+      choice('What came right after Lord Durham’s report?', 'Act of Union', ['Responsible government', 'Rebellions break out', 'Confederation'], { emoji: '⏳', why: '1837 → 1839 → 1840 → 1848.' }),
+      choice('Which came LAST?', 'Responsible government', ['Act of Union', 'Lord Durham writes his report', 'Rebellions break out'], { emoji: '⏳', why: '1837 → 1839 → 1840 → 1848.' }),
     ]],
   ]),
 
@@ -561,6 +573,8 @@ export const HIST_B = [
         emoji: '✂️',
         why: 'Split in 1791, joined in 1840.',
       }),
+      choice('After 1840, what was Upper Canada called?', 'Canada West', ['Canada East', 'Ontario', 'Rupert’s Land'], { emoji: '🗺️', why: 'Same land, new names. “Ontario” only came in 1867.' }),
+      choice('After 1840, what was Lower Canada called?', 'Canada East', ['Canada West', 'Quebec', 'Acadia'], { emoji: '🗺️', why: 'Same land, new names. “Quebec” came back in 1867.' }),
     ]],
     ['seats', {
       explain: [
@@ -686,6 +700,7 @@ export const HIST_B = [
       choice('Which goal of the 1837 rebels was finally reached in 1848?', 'real power for the elected assembly', ['full independence from Great Britain', 'joining the United States of America', 'the end of the French language', 'a return to the seigneurial system'], {
         why: 'Eleven years late, and without a battle.',
       }),
+      choice('Before 1848, who had the final say in the colony?', 'the governor and his friends', ['ministers backed by the assembly', 'the voters in each town', 'the Catholic bishops'], { emoji: '👑', why: 'That one change is the whole story of 1837 to 1848.' }),
     ]],
     ['baldwin', {
       explain: [
@@ -746,6 +761,7 @@ export const HIST_B = [
         emoji: '⏳',
         why: '1837 → 1848 → 1849.',
       }),
+      choice('Nova Scotia got responsible government in 1848. Which of these came next?', 'Elgin signs the Rebellion Losses Bill', ['Rebellions break out in both colonies', 'the Act of Union joins the Canadas', 'Lord Durham writes his famous report'], { emoji: '⏳', why: '1837 → 1848 → 1849. Signing that bill was the first real test of responsible government.' }),
     ]],
   ]),
 ]

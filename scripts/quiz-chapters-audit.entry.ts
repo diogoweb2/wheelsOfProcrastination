@@ -7,7 +7,7 @@
 //
 // It cannot judge whether an answer is TRUE. That is the verify pass, read by
 // a person or in-session (§24l), never by spending the app's key (CLAUDE.md).
-import { CHAPTER_SUBJECTS, CHAPTER_PREFIX } from '../src/logic/quiz'
+import { CHAPTER_SUBJECTS, CHAPTER_PREFIX, HISTORY_BANNED_TYPES, isHistoryTopic } from '../src/logic/quiz'
 import { SE7_SEED, se7Note } from '../src/quiz/se7'
 import { SE_VIDEOS } from '../src/steugene/videoIndex'
 
@@ -25,7 +25,11 @@ export function audit(): boolean {
   for (const q of SE7_SEED) {
     if (ids.has(q.id)) problems.push(`${q.id}: duplicate id`)
     ids.add(q.id)
-    families.set(q.family!, (families.get(q.family!) ?? 0) + 1)
+    // a retired version keeps its id (positional) but is not a version he can be asked
+    if (q.status === 'active') families.set(q.family!, (families.get(q.family!) ?? 0) + 1)
+    else if (!families.has(q.family!)) families.set(q.family!, 0)
+    if (q.status === 'active' && isHistoryTopic(q.topicId) && HISTORY_BANNED_TYPES.includes(q.type))
+      problems.push(`${q.id}: a ${q.type} question on a history chapter (§14j)`)
     if (!q.funFact && q.type !== 'choice') tells.push(`${q.id}: no why`)
 
     if (q.type === 'choice') {
@@ -50,7 +54,7 @@ export function audit(): boolean {
 
   for (const [family, n] of families) {
     const note = se7Note(family)
-    if (n < 2) problems.push(`${family}: one version — a miss has nothing else to come back as`)
+    if (n < 2) problems.push(`${family}: ${n} live version(s) — a miss has nothing else to come back as`)
     if (!note) problems.push(`${family}: no note`)
     else {
       if (note.explain.length < 2 || note.explain.length > 5) problems.push(`${family}: ${note.explain.length} explain lines`)

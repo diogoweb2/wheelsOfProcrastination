@@ -490,6 +490,38 @@ export const QUIZ_TOPICS: QuizTopic[] = [
   ...CHAPTER_TOPICS,
 ]
 
+/**
+ * §14j — the HISTORY topics: Canada History, every topic whose St. Eugene
+ * strands are all history (the Grade 7 rungs), and the History chapters. There
+ * is no subject field on a topic; this is the one place that decides it.
+ */
+export function isHistoryTopic(topicId: string): boolean {
+  if (topicId === 'canada-history' || topicId === WORLD_PREFIX + 'canada-history') return true
+  const t = topicById(topicId)
+  if (!t) return false
+  if (t.chapter) return t.chapter.startsWith('hist-')
+  return !!t.seStrands?.length && t.seStrands.every((s) => s.startsWith('hist-'))
+}
+
+/** §14j — what a history question may never be: Ben pairs a match by row and taps an order straight down. */
+export const HISTORY_BANNED_TYPES: readonly QuizQuestionType[] = ['match', 'order']
+
+/**
+ * §14j — flag every live match / order question on a history topic `removed`.
+ * Flagged, never deleted, so his old stats and test records still find their
+ * question and no out-of-date client can re-seed it. Returns the same array
+ * when nothing changed.
+ */
+export function retireHistoryWidgets(questions: QuizQuestion[]): { questions: QuizQuestion[]; retired: number } {
+  let retired = 0
+  const next = questions.map((q) => {
+    if (q.status === 'removed' || !HISTORY_BANNED_TYPES.includes(q.type) || !isHistoryTopic(q.topicId)) return q
+    retired++
+    return { ...q, status: 'removed' as const }
+  })
+  return retired ? { questions: next, retired } : { questions, retired }
+}
+
 export function topicById(id: string): QuizTopic | undefined {
   return QUIZ_TOPICS.find((t) => t.id === id)
 }

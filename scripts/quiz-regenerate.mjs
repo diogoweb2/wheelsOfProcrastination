@@ -51,6 +51,9 @@ const TOPICS = [
   {
     id: 'canada-history',
     target: 50,
+    // §14j — a history topic asks only choice and write-in: Ben pairs a match by row
+    // position and taps an order straight down, so those score the widget, not him.
+    types: ['choice', 'write'],
     brief:
       'Canada history for a 12-year-old (born Feb 2014, Ontario grade 6): First Peoples (First Nations, Inuit, Métis), Vikings, French & British explorers, New France, the fur trade, the War of 1812, the Underground Railroad, Confederation, the Canadian Pacific Railway, Louis Riel and the Métis, the Klondike, residential schools (honest but age-appropriate), the world wars and remembrance, the 1965 flag, Nunavut, famous Canadians. AVOID date-memorisation: ask about the story, not the calendar. If a year IS the answer, every wrong option must be centuries away (e.g. 1492 / 1776 / 1867 / 1965 / 1999). Fun tone, light One Piece flavor in funFact only (never in the question itself).',
   },
@@ -93,9 +96,12 @@ async function main() {
     }
     console.log(`… ${topic.id}: ${alive.length}/${topic.target}, generating ${missing} (this calls the claude CLI)`)
 
+    const types = topic.types ?? ['choice', 'write', 'match', 'order']
     const prompt = `You write quiz questions for a kids' learning app. Topic: ${topic.brief}
 
 ${SCHEMA}
+
+Allowed "type" values for this topic: ${types.map((t) => `"${t}"`).join(', ')}. Never use any other type.
 
 Existing questions (do NOT duplicate or near-duplicate any of these):
 ${alive.map((q) => `- ${q.prompt}`).join('\n')}
@@ -116,6 +122,7 @@ Write exactly ${missing} NEW questions following the schema. Facts must be corre
 
     for (const g of generated) {
       if (!g?.prompt || !g?.type) continue
+      if (!types.includes(g.type)) continue // §14j — e.g. a match slipped into a history topic
       questions.push({
         ...g,
         id: `ai-${randomUUID()}`,

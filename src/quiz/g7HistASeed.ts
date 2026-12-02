@@ -1,11 +1,13 @@
 // Grade 7 History, Strand A — New France and British North America, 1713–1800.
 // 40 questions, five per St. Eugene subtopic (hist-a-*). See ./grade7.ts.
 import type { QuizQuestion } from '../types'
+import { retireHistoryWidgets } from '../logic/quiz'
 import { grade7 } from './grade7'
 
 const { choice, write, match, order } = grade7('g7-hist-a')
 
-export const G7_HIST_A_SEED: QuizQuestion[] = [
+// §14j — no match / order on a history topic: those stay in place below, flagged removed.
+export const G7_HIST_A_SEED: QuizQuestion[] = retireHistoryWidgets([
   // --- hist-a-1713 · who was already here ---------------------------------------
   choice('g7ha-01', 'hist-a-1713', 'In 1713, who really controlled most of the land around the Great Lakes?', 'the First Nations living there', ['the British army', 'French settlers', 'the Hudson’s Bay Company', 'American colonists', 'Spanish traders'], {
     emoji: '🗺️',
@@ -192,4 +194,93 @@ export const G7_HIST_A_SEED: QuizQuestion[] = [
     emoji: '📜',
     why: 'Executed in 1734 — proof that slavery was real in New France, the part old textbooks skipped.',
   }),
-]
+  // --- §14j (2026-12-02): the match and order questions, asked one fact at a time ---
+  // g7ha-05, 10, 11, 25 and 34 stay above in place (ids are permanent) and are
+  // flagged removed by `retireHistoryWidgets`. He was 1 right out of 6–10 tries on
+  // each — the row-position pattern — so every pair or step is its own question now.
+  // g7ha-05 · the nations
+  choice('g7ha-41', 'hist-a-1713', 'Around 1713, which nation lived south of Lake Ontario?', 'the Haudenosaunee', ['the Wendat', 'the Anishinaabe', 'the Mi’kmaq', 'the Cree', 'the Dene'], {
+    emoji: '🗺️',
+    why: 'Five nations in one confederacy, on the south side of Lake Ontario.',
+  }),
+  choice('g7ha-42', 'hist-a-1713', 'Which nation farmed and lived in longhouses by Georgian Bay, until war drove them out in 1649?', 'the Wendat', ['the Haudenosaunee', 'the Anishinaabe', 'the Mi’kmaq', 'the Cree', 'the Dene'], {
+    emoji: '🌽',
+    why: 'Wendake by Georgian Bay was Wendat farmland. After 1649 many Wendat lived near Quebec City.',
+  }),
+  choice('g7ha-43', 'hist-a-1713', 'Which nations harvested wild rice around the Great Lakes?', 'the Anishinaabe', ['the Haudenosaunee', 'the Wendat', 'the Mi’kmaq', 'the Inuit', 'the Dene'], {
+    emoji: '🌾',
+    why: 'Manoomin, “the good berry”: wild rice is still harvested by canoe by Anishinaabe families.',
+  }),
+  choice('g7ha-44', 'hist-a-1713', 'Which nation lived on the Atlantic coast, in Acadia?', 'the Mi’kmaq', ['the Haudenosaunee', 'the Wendat', 'the Anishinaabe', 'the Cree', 'the Dene'], {
+    emoji: '🌊',
+    why: 'Step one in any history question: name the nation, not just “Indigenous”.',
+  }),
+  // g7ha-10 · the sides of the fur trade
+  choice('g7ha-45', 'hist-a-fur', 'Which fur company waited for traders at its posts on the bay?', 'the Hudson’s Bay Company', ['the North West Company', 'the East India Company', 'the American Fur Company', 'the Company of New France'], {
+    emoji: '🏚️',
+    why: 'The HBC let the traders come to it. The Nor’Westers went out to get the furs first.',
+  }),
+  choice('g7ha-46', 'hist-a-fur', 'Which fur company paddled inland from Montreal to reach the furs first?', 'the North West Company', ['the Hudson’s Bay Company', 'the East India Company', 'the American Fur Company', 'the Company of New France'], {
+    emoji: '🛶',
+    why: 'Montreal partners and voyageur canoes: the Nor’Westers went to the trappers instead of waiting.',
+  }),
+  choice('g7ha-47', 'hist-a-fur', 'In the fur trade, the Haudenosaunee were mostly allied to…', 'the British', ['the French', 'the Spanish', 'the Wendat', 'the Russians'], {
+    emoji: '🤝',
+    why: 'The Haudenosaunee traded with the Dutch and then the British. The Wendat were their rivals.',
+  }),
+  choice('g7ha-48', 'hist-a-fur', 'In the fur trade, the Wendat and Anishinaabe were mostly allied to…', 'the French', ['the British', 'the Spanish', 'the Haudenosaunee', 'the Russians'], {
+    emoji: '🤝',
+    why: 'Trading partner meant ally: the French sold them muskets and fought beside them.',
+  }),
+  // g7ha-11 · the fall of New France, step by step
+  choice('g7ha-49', 'hist-a-war', 'Which came FIRST in the fall of New France?', 'fighting starts in the Ohio Country', ['the Acadians are deported', 'the Battle of the Plains of Abraham', 'Montreal surrenders', 'the Treaty of Paris ends the war'], {
+    emoji: '⏳',
+    why: '1754 · 1755 · 1759 · 1760 · 1763. Seven years of war, not one battle.',
+  }),
+  choice('g7ha-50', 'hist-a-war', 'Fighting started in the Ohio Country in 1754. What came right after?', 'the Acadians are deported', ['the Battle of the Plains of Abraham', 'Montreal surrenders', 'the Treaty of Paris ends the war', 'the Quebec Act is passed'], {
+    emoji: '⏳',
+    why: '1754 → 1755. Britain feared the Acadians would help France, so it deported them.',
+  }),
+  choice('g7ha-51', 'hist-a-war', 'Quebec fell at the Plains of Abraham in 1759. What came right after?', 'Montreal surrenders', ['the Treaty of Paris ends the war', 'the Acadians are deported', 'fighting starts in the Ohio Country', 'the Quebec Act is passed'], {
+    emoji: '⏳',
+    why: '1759 → 1760. The French still held Montreal; it gave up the next year. The treaty came in 1763.',
+  }),
+  choice('g7ha-52', 'hist-a-war', 'Which came LAST in the fall of New France?', 'the Treaty of Paris ends the war', ['Montreal surrenders', 'the Battle of the Plains of Abraham', 'the Acadians are deported', 'fighting starts in the Ohio Country'], {
+    emoji: '⏳',
+    why: '1754 · 1755 · 1759 · 1760 · 1763. The treaty put on paper what the war had decided.',
+  }),
+  // g7ha-25 · four documents in 28 years
+  choice('g7ha-53', 'hist-a-war', 'Which treaty handed New France to Britain?', 'the Treaty of Paris, 1763', ['the Royal Proclamation, 1763', 'the Quebec Act, 1774', 'the Constitutional Act, 1791', 'the Treaty of Utrecht, 1713'], {
+    emoji: '📜',
+    why: 'Four documents in 28 years. Each one fixed a problem the last one made.',
+  }),
+  choice('g7ha-54', 'hist-a-1763', 'Which document drew a line reserving the western land for First Nations?', 'the Royal Proclamation, 1763', ['the Treaty of Paris, 1763', 'the Quebec Act, 1774', 'the Constitutional Act, 1791', 'the Treaty of Utrecht, 1713'], {
+    emoji: '📏',
+    why: 'Same year as the Treaty of Paris, different job: the treaty took the land from France, the Proclamation drew the line.',
+  }),
+  choice('g7ha-55', 'hist-a-quebec', 'Which law let Quebec keep French civil law and the Catholic faith?', 'the Quebec Act, 1774', ['the Treaty of Paris, 1763', 'the Royal Proclamation, 1763', 'the Constitutional Act, 1791', 'the Treaty of Utrecht, 1713'], {
+    emoji: '⚖️',
+    why: 'Britain needed the Canadiens loyal while the Thirteen Colonies were getting angry.',
+  }),
+  choice('g7ha-56', 'hist-a-1791', 'Which law split Quebec into two colonies?', 'the Constitutional Act, 1791', ['the Treaty of Paris, 1763', 'the Royal Proclamation, 1763', 'the Quebec Act, 1774', 'the Treaty of Utrecht, 1713'], {
+    emoji: '✂️',
+    why: 'Upper Canada for the Loyalists, Lower Canada for the Canadiens.',
+  }),
+  // g7ha-34 · the 1791 deal
+  choice('g7ha-57', 'hist-a-1791', 'After 1791, which law did Upper Canada use?', 'English common law', ['French civil law', 'Catholic church law', 'British army law', 'American state law'], {
+    emoji: '⚖️',
+    why: 'The Loyalists wanted the English law they had known in the Thirteen Colonies.',
+  }),
+  choice('g7ha-58', 'hist-a-1791', 'In 1791, Upper Canada got English common law. What did Lower Canada keep?', 'French civil law', ['English common law', 'Catholic church law', 'British army law', 'American state law'], {
+    emoji: '⚖️',
+    why: 'Splitting the colony let each side keep the law its people already lived by.',
+  }),
+  choice('g7ha-59', 'hist-a-1791', 'Who was the first Lieutenant Governor of Upper Canada?', 'John Graves Simcoe', ['Guy Carleton', 'Lord Durham', 'Isaac Brock', 'Lord Elgin', 'James Murray'], {
+    emoji: '🎩',
+    why: 'Simcoe later moved the capital to York — today’s Toronto.',
+  }),
+  choice('g7ha-60', 'hist-a-1791', 'In 1791, what were the clergy reserves?', 'land set aside for Protestant churches', ['land set aside for First Nations', 'farms given to retired soldiers', 'forts kept for the British army', 'schools run by Catholic priests'], {
+    emoji: '⛪',
+    why: 'One lot in every seven was held back for the Protestant clergy — and it sat empty in the middle of farms.',
+  }),
+]).questions

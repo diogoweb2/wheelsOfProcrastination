@@ -1,11 +1,13 @@
 // Grade 7 History, Strand B — Canada, 1800–1850: Conflict and Challenges.
 // 35 questions, five per St. Eugene subtopic (hist-b-*). See ./grade7.ts.
 import type { QuizQuestion } from '../types'
+import { retireHistoryWidgets } from '../logic/quiz'
 import { grade7 } from './grade7'
 
 const { choice, write, match, order } = grade7('g7-hist-b')
 
-export const G7_HIST_B_SEED: QuizQuestion[] = [
+// §14j — no match / order on a history topic: those stay in place below, flagged removed.
+export const G7_HIST_B_SEED: QuizQuestion[] = retireHistoryWidgets([
   // --- hist-b-life · life in Upper and Lower Canada ---------------------------------
   choice('g7hb-01', 'hist-b-life', 'Why did settlers leave tree stumps in their fields for years?', 'pulling them out was too much work', ['stumps kept the soil warm in winter', 'the law said stumps must stay', 'cows liked to sleep beside them', 'they marked who owned each field', 'they kept wolves off the crops'], {
     emoji: '🪵',
@@ -171,4 +173,92 @@ export const G7_HIST_B_SEED: QuizQuestion[] = [
     'Responsible government',
     'Confederation',
   ], { emoji: '🛤️', why: '1837 · 1839 · 1840 · 1848 · 1867. Each one is the answer to the one before.' }),
-]
+  // --- §14j (2026-12-02): the match and order questions, asked one fact at a time ---
+  // g7hb-07, 10, 16, 32 and 35 stay above in place (ids are permanent) and are
+  // flagged removed by `retireHistoryWidgets`. Every pair or step is its own question.
+  // g7hb-07 · names of 1812
+  choice('g7hb-36', 'hist-b-1812', 'Which British general captured Detroit, then was killed at Queenston Heights?', 'Isaac Brock', ['Tecumseh', 'John Graves Simcoe', 'James Wolfe', 'Lord Elgin', 'Gordon Drummond'], {
+    emoji: '⚔️',
+    why: 'Brock took Detroit in August 1812 and died at Queenston Heights that October.',
+  }),
+  choice('g7hb-37', 'hist-b-1812', 'Who led an alliance of First Nations beside the British in 1812?', 'Tecumseh', ['Pontiac', 'Joseph Brant', 'Isaac Brock', 'Big Bear', 'Louis Riel'], {
+    emoji: '🪶',
+    why: 'Brock and Tecumseh were allies. Both died in battle — in different places, a year apart.',
+  }),
+  choice('g7hb-38', 'hist-b-1812', 'Who walked through the woods to warn the British before the Battle of Beaver Dams?', 'Laura Secord', ['Molly Brant', 'Susanna Moodie', 'Isaac Brock', 'Tecumseh', 'Mary Ann Shadd'], {
+    emoji: '🚶‍♀️',
+    why: 'She walked about 30 km in June 1813. First Nations warriors won the battle that followed.',
+  }),
+  choice('g7hb-39', 'hist-b-1812', 'Which treaty ended the War of 1812?', 'the Treaty of Ghent', ['the Treaty of Paris', 'the Treaty of Utrecht', 'the Jay Treaty', 'the Rush–Bagot Agreement'], {
+    emoji: '📜',
+    why: 'Signed in December 1814. No land changed hands — the border stayed where it was.',
+  }),
+  // g7hb-10 · the war, step by step
+  choice('g7hb-40', 'hist-b-1812', 'Which came FIRST in the War of 1812?', 'Brock captures Detroit', ['Brock dies at Queenston Heights', 'American troops burn York', 'Laura Secord’s warning', 'the Treaty of Ghent is signed'], {
+    emoji: '⏳',
+    why: 'Aug 1812 · Oct 1812 · Apr 1813 · Jun 1813 · Dec 1814.',
+  }),
+  choice('g7hb-41', 'hist-b-1812', 'Brock captured Detroit in August 1812. What came right after?', 'Brock dies at Queenston Heights', ['American troops burn York', 'Laura Secord’s warning', 'the Treaty of Ghent is signed', 'the British burn Washington'], {
+    emoji: '⏳',
+    why: 'Aug 1812 → Oct 1812. Two months after his great win, Brock was killed.',
+  }),
+  choice('g7hb-42', 'hist-b-1812', 'Brock died at Queenston Heights in 1812. What came right after?', 'American troops burn York', ['Brock captures Detroit', 'Laura Secord’s warning', 'the Treaty of Ghent is signed', 'the British burn Washington'], {
+    emoji: '⏳',
+    why: 'Oct 1812 → Apr 1813. York is today’s Toronto.',
+  }),
+  choice('g7hb-43', 'hist-b-1812', 'American troops burned York in April 1813. What came right after?', 'Laura Secord’s warning', ['Brock captures Detroit', 'Brock dies at Queenston Heights', 'the Treaty of Ghent is signed', 'the British burn Washington'], {
+    emoji: '⏳',
+    why: 'Apr 1813 → Jun 1813, the Battle of Beaver Dams.',
+  }),
+  // g7hb-16 · names of 1837
+  choice('g7hb-44', 'hist-b-reb', 'Who led the rebels in Upper Canada in 1837?', 'William Lyon Mackenzie', ['Louis-Joseph Papineau', 'Robert Baldwin', 'Lord Durham', 'John Graves Simcoe', 'Joseph Howe'], {
+    emoji: '✊',
+    why: 'Mackenzie, a Toronto newspaper man, marched on the city in December 1837.',
+  }),
+  choice('g7hb-45', 'hist-b-reb', 'Who led the Patriotes in Lower Canada in 1837?', 'Louis-Joseph Papineau', ['William Lyon Mackenzie', 'Louis-Hippolyte LaFontaine', 'Robert Baldwin', 'Lord Durham', 'Joseph Howe'], {
+    emoji: '✊',
+    why: 'Two colonies, two rebel leaders: Mackenzie in Upper Canada, Papineau in Lower Canada.',
+  }),
+  choice('g7hb-46', 'hist-b-reb', 'What was the group of rich officials who ran Upper Canada called?', 'the Family Compact', ['the Château Clique', 'the Patriotes', 'the Reformers', 'the North West Company'], {
+    emoji: '🎩',
+    why: 'Appointed, not elected — and mostly friends and relatives of each other.',
+  }),
+  choice('g7hb-47', 'hist-b-reb', 'What was the ruling group in Lower Canada called?', 'the Château Clique', ['the Family Compact', 'the Patriotes', 'the Reformers', 'the North West Company'], {
+    emoji: '🎩',
+    why: 'Two colonies, two small groups of insiders holding the power.',
+  }),
+  // g7hb-32 · the people of 1848
+  choice('g7hb-48', 'hist-b-resp', 'Which reform leader from Upper Canada fought for responsible government?', 'Robert Baldwin', ['Louis-Hippolyte LaFontaine', 'Lord Elgin', 'Joseph Howe', 'William Lyon Mackenzie', 'Lord Durham'], {
+    emoji: '🤝',
+    why: 'Baldwin won it by votes, not guns — and worked hand in hand with LaFontaine.',
+  }),
+  choice('g7hb-49', 'hist-b-resp', 'Which reform leader from Lower Canada worked with Baldwin?', 'Louis-Hippolyte LaFontaine', ['Louis-Joseph Papineau', 'Robert Baldwin', 'Joseph Howe', 'Lord Elgin', 'Lord Durham'], {
+    emoji: '🤝',
+    why: 'An English and a French reformer working together — the partnership Durham said could not exist.',
+  }),
+  choice('g7hb-50', 'hist-b-resp', 'Which governor accepted responsible government in 1848?', 'Lord Elgin', ['Lord Durham', 'Lord Sydenham', 'John Graves Simcoe', 'Guy Carleton', 'Joseph Howe'], {
+    emoji: '👑',
+    why: 'Elgin let the elected ministers govern — and proved it by signing a bill he disliked in 1849.',
+  }),
+  choice('g7hb-51', 'hist-b-resp', 'Who won responsible government first, in Nova Scotia?', 'Joseph Howe', ['Robert Baldwin', 'Louis-Hippolyte LaFontaine', 'Lord Elgin', 'William Lyon Mackenzie', 'Lord Durham'], {
+    emoji: '📰',
+    why: 'Nova Scotia got it in early 1848, a few weeks before the Province of Canada.',
+  }),
+  // g7hb-35 · the road to self-government, step by step
+  choice('g7hb-52', 'hist-b-resp', 'The Rebellions broke out in 1837. What came right after?', 'Lord Durham’s Report', ['the Act of Union', 'responsible government', 'Confederation', 'the War of 1812'], {
+    emoji: '🛤️',
+    why: '1837 · 1839 · 1840 · 1848 · 1867. Each one is the answer to the one before.',
+  }),
+  choice('g7hb-53', 'hist-b-resp', 'Lord Durham wrote his report in 1839. What came right after?', 'the Act of Union', ['responsible government', 'the Rebellions', 'Confederation', 'the War of 1812'], {
+    emoji: '🛤️',
+    why: '1839 → 1840. Britain took Durham’s first fix — unite the Canadas — straight away.',
+  }),
+  choice('g7hb-54', 'hist-b-resp', 'The Act of Union came in 1840. What came right after?', 'responsible government', ['Lord Durham’s Report', 'the Rebellions', 'Confederation', 'the War of 1812'], {
+    emoji: '🛤️',
+    why: '1840 → 1848. Durham’s second fix took eight more years.',
+  }),
+  choice('g7hb-55', 'hist-b-resp', 'Responsible government came in 1848. What came right after, on the road to self-government?', 'Confederation', ['the Act of Union', 'Lord Durham’s Report', 'the Rebellions', 'the War of 1812'], {
+    emoji: '🛤️',
+    why: '1848 → 1867. Next, the colonies joined into one country.',
+  }),
+]).questions

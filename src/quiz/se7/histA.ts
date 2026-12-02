@@ -28,6 +28,10 @@ export const HIST_A = [
         ['Mi’kmaq', 'the east coast'],
         ['Wendat', 'near Quebec City'],
       ], { emoji: '🗺️', why: 'The Wendat had been pushed out of Georgian Bay in 1649 and many lived at Wendake, near Quebec City.' }),
+      choice('Around 1713, which nation lived south of Lake Ontario?', 'the Haudenosaunee', ['the Mi’kmaq', 'the Wendat', 'the Anishinaabe'], { emoji: '🗺️', why: 'Five nations, one confederacy, on the south shore of Lake Ontario.' }),
+      choice('Around 1713, which nation’s lands stretched around the upper Great Lakes?', 'the Anishinaabe', ['the Mi’kmaq', 'the Wendat', 'the Haudenosaunee'], { emoji: '🗺️', why: 'Ojibwe, Odawa, Potawatomi: the Anishinaabe family of nations, around Lakes Huron, Michigan and Superior.' }),
+      choice('Around 1713, which nation lived on the east coast?', 'the Mi’kmaq', ['the Haudenosaunee', 'the Anishinaabe', 'the Wendat'], { emoji: '🌊', why: 'The Mi’kmaq lived by the Atlantic, in the land the French called Acadia.' }),
+      choice('By 1713, where did many Wendat live?', 'near Quebec City', ['south of Lake Ontario', 'on the east coast', 'around Lake Superior'], { emoji: '🗺️', why: 'The Wendat had been pushed out of Georgian Bay in 1649. Many settled at Wendake, near Quebec City.' }),
     ]],
     ['five-nations', {
       explain: [
@@ -109,6 +113,8 @@ export const HIST_A = [
         ['the British colonies', 'the Atlantic coast to the south'],
         ['First Nations', 'most of the land and the routes'],
       ], { why: 'The Europeans held their settlements. First Nations still held most of the continent.' }),
+      choice('In 1713, where were the British colonies?', 'on the Atlantic coast to the south', ['along the St. Lawrence valley', 'around the upper Great Lakes', 'on the plains far to the west', 'by Hudson Bay, in the north'], { emoji: '🗺️', why: 'Boston, New York, Virginia: the British colonies were a strip along the Atlantic.' }),
+      choice('In 1713, who still held most of the land and the travel routes?', 'First Nations', ['New France', 'the British colonies', 'Spain'], { emoji: '🛶', why: 'The Europeans held their settlements. First Nations still held most of the continent.' }),
     ]],
   ]),
 
@@ -156,6 +162,10 @@ export const HIST_A = [
       choice('Why was an iron axe such a valuable trade good?', 'it lasted longer than a stone one', ['it was made of real gold inside', 'it could only be used one time', 'it was lighter than a birch canoe', 'the French gave them away for free'], {
         why: 'Metal tools made work faster and lasted for years, so First Nations sought them out.',
       }),
+      choice('A copper kettle from the fur trade replaced what?', 'bark and clay pots', ['stone tools', 'the bow for hunting', 'fur robes'], { emoji: '🫕', why: 'A metal kettle could sit on the fire and did not crack.' }),
+      choice('What did an iron axe replace?', 'stone tools', ['bark and clay pots', 'the bow for hunting', 'fur robes'], { emoji: '🪓', why: 'Iron kept its edge far longer than stone.' }),
+      choice('For many hunters, what did a musket replace?', 'the bow for hunting', ['bark and clay pots', 'stone tools', 'fur robes'], { emoji: '🏹', why: 'A musket needed powder and shot, so the hunter kept coming back to the trader.' }),
+      choice('What did a wool blanket replace?', 'fur robes', ['bark and clay pots', 'stone tools', 'the bow for hunting'], { emoji: '🧣', why: 'Furs went east to Europe; wool blankets came west.' }),
     ]],
     ['alliance', {
       explain: [
@@ -219,6 +229,10 @@ export const HIST_A = [
       choice('Who were the Métis?', 'mixed First Nations–European families', ['French soldiers who settled in Quebec', 'British farmers who came from Scotland', 'the first governors of the Bay forts', 'the priests who ran the river missions'], {
         why: 'Métis families grew out of the fur trade and became a nation of their own.',
       }),
+      choice('What did a coureur des bois do?', 'traded without a licence', ['paddled under a contract', 'made snowshoes for the forts', 'ran the post on the bay'], { emoji: '🌲', why: '“Runner of the woods”: he went inland to trade, with no permit from the king.' }),
+      choice('What made a voyageur different from a coureur des bois?', 'he paddled under a contract', ['he traded without a licence', 'he made snowshoes for the forts', 'he ran the post on the bay'], { emoji: '🛶', why: 'Voyageurs were hired paddlers who signed a contract with a trader or company.' }),
+      choice('In the fur trade, who prepared the pelts and made the snowshoes?', 'First Nations women', ['the voyageurs', 'the coureurs des bois', 'the company clerks'], { emoji: '🥾', why: 'Without their work there was nothing to sell and no way to travel in winter.' }),
+      choice('Who brought furs down to the forts on Hudson Bay?', 'Cree traders', ['French soldiers', 'Montreal voyageurs', 'Acadian farmers'], { emoji: '🦫', why: 'The Hudson’s Bay Company waited at its forts; the Cree brought the furs to them.' }),
     ]],
   ]),
 
@@ -242,6 +256,8 @@ export const HIST_A = [
       choice('Quebec City fell in 1759. Why was the war in Canada NOT over yet?', 'the French still held Montreal', ['the British went home', 'Quebec was retaken that night', 'Spain joined the French side', 'the winter froze the treaty'], {
         why: 'Montreal held out a whole year more. People often stop the story at 1759 — that is the trap.',
       }),
+      choice('Which came FIRST in the war for New France?', 'fighting starts in the Ohio Valley', ['Battle of the Plains of Abraham', 'Montreal surrenders', 'Treaty of Paris'], { emoji: '⏳', why: '1754 → 1759 → 1760 → 1763.' }),
+      choice('Which came LAST in the war for New France?', 'Treaty of Paris', ['Battle of the Plains of Abraham', 'Montreal surrenders', 'fighting starts in the Ohio Valley'], { emoji: '⏳', why: '1754 → 1759 → 1760 → 1763. The treaty signed it all away.' }),
     ]],
     ['plains', {
       explain: [
@@ -450,6 +466,9 @@ export const HIST_A = [
       choice('A habitant in 1775 has a dispute over his farm. Which law decides it?', 'French civil law', ['English criminal law', 'American law', 'the law of the sea', 'church law only'], {
         why: 'Property and family matters went by French civil law.',
       }),
+      choice('Under the Quebec Act, which law judged crimes?', 'English criminal law', ['French civil law', 'Catholic church law', 'army law'], { emoji: '⚖️', why: 'A mix: French law for property, English law for crimes.' }),
+      choice('Under the Quebec Act, what could the Catholic Church collect?', 'tithes', ['fur taxes', 'army fees', 'road tolls'], { emoji: '⛪', why: 'A tithe was a share of a farmer’s harvest paid to the Church.' }),
+      choice('The Quebec Act kept the seigneurial system. What did that system decide?', 'how land was farmed', ['how crimes were judged', 'who could vote', 'which church to join'], { emoji: '🌾', why: 'Seigneurs held the land and habitants farmed it, paying rent.' }),
     ]],
     ['why', {
       explain: [
@@ -620,6 +639,9 @@ export const HIST_A = [
         emoji: '⏳',
         why: '1775 → 1783 → 1784 → 1791.',
       }),
+      choice('Which came FIRST?', 'American Revolution begins', ['Loyalists move north', 'New Brunswick is created', 'Constitutional Act splits Quebec'], { emoji: '⏳', why: '1775 → 1783 → 1784 → 1791.' }),
+      choice('The Loyalists moved north in 1783. What came right after?', 'New Brunswick is created', ['American Revolution begins', 'Constitutional Act splits Quebec', 'the Quebec Act is passed'], { emoji: '⏳', why: '1783 → 1784. A colony just for Loyalists, split off Nova Scotia.' }),
+      choice('Which came LAST?', 'Constitutional Act splits Quebec', ['American Revolution begins', 'Loyalists move north', 'New Brunswick is created'], { emoji: '⏳', why: '1775 → 1783 → 1784 → 1791.' }),
     ]],
   ]),
 
@@ -647,6 +669,8 @@ export const HIST_A = [
         emoji: '🌊',
         why: 'Upriver, closer to the river’s source. Upper Canada is today’s Ontario; Lower Canada is Quebec.',
       }),
+      choice('After 1791, who mostly lived in Upper Canada?', 'English-speaking Loyalists', ['French-speaking Canadiens', 'Acadian fishing families', 'Spanish traders'], { emoji: '🏡', why: 'Splitting them let each keep its own language and law.' }),
+      choice('After 1791, who mostly lived in Lower Canada?', 'French-speaking Canadiens', ['English-speaking Loyalists', 'Acadian fishing families', 'Spanish traders'], { emoji: '🏡', why: 'Splitting them let each keep its own language and law.' }),
     ]],
     ['today', {
       explain: [
@@ -700,6 +724,8 @@ export const HIST_A = [
       choice('A farmer in Upper Canada in 1795 owns his land outright. This is called…', 'freehold', ['seigneurial', 'a clergy reserve', 'a tithe', 'a corvée'], {
         why: 'Freehold: it is yours. In Lower Canada, habitants farmed land held by a seigneur.',
       }),
+      choice('Which law did Upper Canada use after 1791?', 'English law', ['French civil law', 'church law', 'American law'], { emoji: '⚖️', why: 'Each colony kept the law its people already knew.' }),
+      choice('Which law did Lower Canada keep after 1791?', 'French civil law', ['English law', 'church law', 'American law'], { emoji: '⚖️', why: 'Each colony kept the law its people already knew.' }),
     ]],
     ['simcoe', {
       explain: [
@@ -784,6 +810,8 @@ export const HIST_A = [
         emoji: '⏳',
         why: '1793 → 1834 → 1850.',
       }),
+      choice('Which came FIRST?', 'Act to Limit Slavery in Upper Canada', ['slavery ends in the British Empire', 'U.S. Fugitive Slave Act', 'Canada becomes a country'], { emoji: '⏳', why: '1793 → 1834 → 1850 → 1867.' }),
+      choice('After 1834, what sent even more people north to Canada?', 'the U.S. Fugitive Slave Act', ['the Act to Limit Slavery', 'the Quebec Act', 'the Treaty of Paris'], { emoji: '🌟', why: '1850: it let slave catchers seize people anywhere in the U.S., so Canada was the safe place.' }),
     ]],
     ['railroad', {
       explain: [

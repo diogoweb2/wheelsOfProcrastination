@@ -27,7 +27,7 @@ import { app, ensureAuth, firestore } from '../lib/firebase'
 import type { AiConfig, AppData, AuditEntry, BoardMatch, CardDuel, Essay, EssayTopic, EssayWord, EssayWordTest, FinalTestAuth, FreezeGift, FreezeRequest, GymCatalog, Idea, MarketData, OptcgMatch, Profile, QuizQuestion, QuizSessionLog, SeaMatch, StickerTrade } from '../types'
 import type { SeDesk } from '../steugene/types'
 import { mergeData, readLocalData, readLocalRoster, seedProfiles } from './storage'
-import { CHAPTER_PREFIX, DEFAULT_PRIZES, WORLD_PREFIX, type PrizeCatalog } from '../logic/quiz'
+import { CHAPTER_PREFIX, DEFAULT_PRIZES, WORLD_PREFIX, retireHistoryWidgets, type PrizeCatalog } from '../logic/quiz'
 import { CANADA_GEOGRAPHY_SEED } from '../quiz/canadaGeographySeed'
 import { CANADA_GEOGRAPHY_2_SEED } from '../quiz/canadaGeography2Seed'
 import { CANADA_HISTORY_SEED } from '../quiz/canadaHistorySeed'
@@ -218,8 +218,9 @@ async function loadShard(ref: ReturnType<typeof bankRef>, seeds: QuizQuestion[])
   const existing: QuizQuestion[] = snap.exists() ? ((snap.data() as { questions?: QuizQuestion[] }).questions ?? []) : []
   const known = new Set(existing.map((q) => q.id))
   const missing = seeds.filter((q) => !known.has(q.id))
-  if (missing.length > 0) {
-    const questions = [...existing, ...missing]
+  // §14j — no match / order on a history topic, whoever wrote it (a seed, the regen script, an old client)
+  const { questions, retired } = retireHistoryWidgets([...existing, ...missing])
+  if (missing.length > 0 || retired > 0) {
     await setDoc(ref, { questions })
     return questions
   }

@@ -2,16 +2,19 @@
 // Started deliberately light on dates, with every wrong year centuries away. In Oct
 // 2026 he was passing too easily, so the year questions now have NEIGHBOURING years
 // as distractors (1867 sits next to 1841 and 1871, not 1066), and ch-51…62 add the
-// post-Confederation story as match / order / write-in as well as choice.
+// post-Confederation story as match / order / write-in as well as choice. Since
+// 2026-12-02 history has no match / order (§14j): those are retired, ch-63…72 replace them.
 // Core material (weight 2): First Peoples, explorers, New France, Confederation, the
 // railway, the wars, the modern country.
 // Fun extras (weight 1): famous Canadians, symbols, inventions.
 // This file only seeds Firestore (app/quizBank) on first run — after that, the bank
 // in Firestore is the source of truth (removals, AI-regenerated questions, edits).
 import type { QuizQuestion } from '../types'
+import { retireHistoryWidgets } from '../logic/quiz'
 
 const AT = '2026-08-17T00:00:00.000Z'
 const AT_2 = '2026-10-30T00:00:00.000Z'
+const AT_3 = '2026-12-02T00:00:00.000Z'
 const T = 'canada-history'
 
 const choice = (
@@ -34,7 +37,8 @@ const choice = (
   ...opts,
 })
 
-export const CANADA_HISTORY_SEED: QuizQuestion[] = [
+// §14j — no match / order on a history topic: those stay in place below, flagged removed.
+export const CANADA_HISTORY_SEED: QuizQuestion[] = retireHistoryWidgets([
   // --- the first peoples ----------------------------------------------------
   choice('ch-01', 'Who was living across Canada long before any Europeans arrived?', ['the Vikings', 'Indigenous peoples', 'the French', 'the British', 'the Spanish', 'the Portuguese', 'the Dutch'], 'Indigenous peoples', {
     emoji: '🪶',
@@ -451,4 +455,76 @@ export const CANADA_HISTORY_SEED: QuizQuestion[] = [
     createdAt: AT_2,
     funFact: 'Survivors told their stories for six years. Its 2015 report made 94 Calls to Action.',
   }),
-]
+  // --- §14j (2026-12-02): the match and order questions, asked one fact at a time ---
+  // ch-19, ch-51, ch-56 and ch-60 stay above in place (ids are permanent) and are
+  // flagged removed by `retireHistoryWidgets`, like the older match / order ones.
+  // Pairs already asked elsewhere in this bank are not asked twice: 1867 (ch-26,
+  // ch-49) and Banting → insulin (ch-46, ch-55).
+  // ch-19 · oldest to most recent
+  choice('ch-63', 'Which of these happened FIRST?', ['the Vikings reach Newfoundland', 'New France is founded in Quebec', 'the Loyalists move north', 'the War of 1812 is fought', 'Canada becomes a country'], 'the Vikings reach Newfoundland', {
+    emoji: '⏳',
+    points: 10,
+    createdAt: AT_3,
+    funFact: 'About the year 1000 — six hundred years before New France. And Indigenous peoples had been here over 10,000 years before that.',
+  }),
+  choice('ch-64', 'Which of these happened LAST?', ['Canada becomes a country', 'New France is founded', 'the Vikings reach Newfoundland', 'the Loyalists move north', 'the War of 1812 is fought'], 'Canada becomes a country', {
+    emoji: '⏳',
+    points: 10,
+    createdAt: AT_3,
+    funFact: 'Vikings around 1000 · New France 1608 · Loyalists 1783 · the War of 1812 · Canada 1867.',
+  }),
+  // ch-51 · years
+  choice('ch-65', 'In which year was the last spike of the cross-Canada railway driven?', ['1885', '1867', '1871', '1905', '1949', '1999'], '1885', {
+    emoji: '🚂',
+    points: 10,
+    createdAt: AT_3,
+    funFact: 'At Craigellachie, BC — the railway BC had been promised when it joined in 1871.',
+  }),
+  choice('ch-66', 'In which year did Newfoundland join Canada?', ['1949', '1867', '1885', '1905', '1965', '1999'], '1949', {
+    emoji: '🐟',
+    points: 10,
+    createdAt: AT_3,
+    funFact: 'The last province in: Newfoundland voted to join, very narrowly, in 1948.',
+  }),
+  choice('ch-67', 'In which year was Nunavut created?', ['1999', '1867', '1885', '1949', '1965', '1982'], '1999', {
+    emoji: '❄️',
+    points: 10,
+    createdAt: AT_3,
+    funFact: 'From four provinces to ten provinces and three territories in 132 years.',
+  }),
+  // ch-56 · rights and symbols, earliest first
+  choice('ch-68', 'Which of these came FIRST?', ['women win the federal vote', 'the Persons Case is decided', 'the maple leaf flag goes up', 'the Charter becomes law', 'Nunavut is created'], 'women win the federal vote', {
+    emoji: '🗳️',
+    points: 10,
+    createdAt: AT_3,
+    funFact: '1918 · 1929 · 1965 · 1982. Many Indigenous people and Asian Canadians waited decades longer for the vote.',
+  }),
+  choice('ch-69', 'Which of these came LAST?', ['the Charter becomes law', 'women win the federal vote', 'the Persons Case is decided', 'the maple leaf flag goes up', 'Newfoundland joins Canada'], 'the Charter becomes law', {
+    emoji: '📜',
+    points: 10,
+    createdAt: AT_3,
+    funFact: '1918 · 1929 · 1949 · 1965 · 1982. The Charter came last, with the Constitution coming home from Britain.',
+  }),
+  // ch-60 · famous Canadians (Banting → insulin is already ch-46 and ch-55)
+  choice('ch-70', 'Who was the first Canadian woman in space?', ['Roberta Bondar', 'Viola Desmond', 'Laura Secord', 'Emily Murphy', 'Nellie McClung'], 'Roberta Bondar', {
+    emoji: '🚀',
+    weight: 1,
+    points: 6,
+    createdAt: AT_3,
+    funFact: 'Bondar flew on the space shuttle Discovery in 1992 — she is a doctor and a photographer too.',
+  }),
+  choice('ch-71', 'Who ran the Marathon of Hope?', ['Terry Fox', 'Frederick Banting', 'Roberta Bondar', 'Wayne Gretzky', 'James Naismith'], 'Terry Fox', {
+    emoji: '🏃',
+    weight: 1,
+    points: 6,
+    createdAt: AT_3,
+    funFact: 'He ran a marathon a day on one leg for 143 days, raising money for cancer research.',
+  }),
+  choice('ch-72', 'Who challenged a segregated cinema in Nova Scotia?', ['Viola Desmond', 'Roberta Bondar', 'Laura Secord', 'Emily Murphy', 'Nellie McClung'], 'Viola Desmond', {
+    emoji: '🎬',
+    weight: 1,
+    points: 6,
+    createdAt: AT_3,
+    funFact: 'In 1946 she sat in the whites-only section and would not move. She is on the $10 bill.',
+  }),
+]).questions
