@@ -16,6 +16,7 @@ import { correctAnswerText, topicById } from '../logic/quiz'
 import { missRows, overallMiss, quizMissRows, type MissRow } from '../logic/quizReport'
 import { MapBoard } from './MapBoard'
 import { QuizMissHelp } from './QuizMissHelp'
+import { RemoveQuestionButton } from './RemoveQuestionButton'
 import { canSpeak, speak } from '../lib/speak'
 import { sfx } from '../audio'
 import type { AppData, QuizQuestion } from '../types'
@@ -252,6 +253,10 @@ function MissCard({
           )}
           {/* §14d — the idea behind a chapter-quiz question, and its video */}
           <QuizMissHelp q={q} />
+          {/* §14i — parent-only: a removed question leaves the bank, so missRows drops this row */}
+          <div className="quiz-remove-row">
+            <RemoveQuestionButton q={q} onRemoved={() => {}} />
+          </div>
         </div>
       )}
     </div>

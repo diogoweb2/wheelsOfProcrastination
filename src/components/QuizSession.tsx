@@ -732,6 +732,10 @@ export function QuizSession({ mode, topicId, targetId, stats, preview = false, a
           <button className="btn btn--ghost" style={{ marginTop: 8 }} onClick={onClose}>
             {preview ? 'Done previewing' : `Done for now (+🪙${sessionEarned})`}
           </button>
+          {/* §14i — a miss is when a parent sees a question is too hard: remove it here too */}
+          <div className="quiz-remove-row">
+            <RemoveQuestionButton q={feedback.q} onRemoved={() => dropQuestion(feedback.q)} />
+          </div>
         </div>
       )}
 

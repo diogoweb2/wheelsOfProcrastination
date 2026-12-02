@@ -7691,10 +7691,10 @@ input, select { font-family: inherit; }
 .quiz-remove-btn {
   background: none;
   border: none;
-  padding: 2px 4px;
-  font-size: 13px;
+  padding: 6px 8px;
+  font-size: 18px;
   line-height: 1;
-  opacity: 0.3;
+  opacity: 0.55;
   cursor: pointer;
   filter: grayscale(1);
 }
