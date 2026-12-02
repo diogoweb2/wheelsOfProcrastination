@@ -414,7 +414,13 @@ export interface QuizTestRecord {
   review?: boolean
   results: { qid: string; correct: boolean }[]
   scorePct: number
-  passed: boolean // scorePct >= 80 (>= 70 on a review round)
+  passed: boolean // scorePct >= 80 (>= 70 on a review round) — or a won challenge question
+  /**
+   * §14h — the second chance a 70–79% curriculum test was offered and taken:
+   * the one question, and whether he got it. `correct` is what turned a fail
+   * into this record's pass; `scorePct` stays the real score.
+   */
+  challenge?: { qid: string; correct: boolean }
 }
 
 /** §14e — one answer exactly as it happened, with the words he saw at the time. */
@@ -953,6 +959,8 @@ export interface FinalTestAuth {
   /** Per-topic tally of the failed warm-up (weakest first) — what he has to study again. */
   reviewBreakdown?: { topicId: string; right: number; total: number }[]
   unlockedTopicId?: string // the topic his pass opened, if any
+  /** §14h — he was offered the challenge question and took it: true = got it (a pass), false = missed it. */
+  challengeCorrect?: boolean
   ackAt?: string // Diogo dismissed the result banner
 }
 

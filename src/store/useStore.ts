@@ -557,7 +557,7 @@ interface StoreState {
    * + one-time Devil Fruit + the next topic opens. `authId` ties it to a remote
    * authorisation (see finalTests), which is closed out with the result.
    */
-  finishQuizTest: (targetId: string, topicId: string, official: boolean, results: { qid: string; correct: boolean }[], authId?: string) => QuizTestRecord
+  finishQuizTest: (targetId: string, topicId: string, official: boolean, results: { qid: string; correct: boolean }[], authId?: string, challenge?: { qid: string; correct: boolean }) => QuizTestRecord
   /**
    * Close the warm-up review round that gates an official test (70% to pass).
    * A fail ends the whole attempt: the new topic is never sat, and Dad's banner
@@ -2362,7 +2362,7 @@ export const useStore = create<StoreState>((set, get) => {
       return earned
     },
 
-    finishQuizTest(targetId, topicId, official, results, authId) {
+    finishQuizTest(targetId, topicId, official, results, authId, challenge) {
       const scorePct = results.length === 0 ? 0 : Math.round((results.filter((r) => r.correct).length / results.length) * 100)
       const record: QuizTestRecord = {
         id: crypto.randomUUID(),
@@ -2371,7 +2371,9 @@ export const useStore = create<StoreState>((set, get) => {
         official,
         results,
         scorePct,
-        passed: scorePct >= PASS_PCT,
+        // §14h — a won challenge question is a pass, everywhere a pass counts
+        passed: scorePct >= PASS_PCT || !!challenge?.correct,
+        ...(challenge ? { challenge } : {}),
       }
       let unlockedTopicId: string | undefined
       commitFor(targetId, (d, events) => {
@@ -2387,7 +2389,9 @@ export const useStore = create<StoreState>((set, get) => {
             type: 'goal',
             emoji: '🍇',
             title: 'Devil Fruit won!',
-            description: `Final test conquered with ${scorePct}%! A Devil Fruit joins the treasure — spend them in the Store.`,
+            description: record.challenge?.correct
+              ? `Final test conquered with ${scorePct}% and the challenge question! A Devil Fruit joins the treasure — spend them in the Store.`
+              : `Final test conquered with ${scorePct}%! A Devil Fruit joins the treasure — spend them in the Store.`,
           })
           // The reward for a pass: the next topic opens. Diogo's ladder knows its
           // own successor; Ben's flat topics just get the next locked one.
@@ -2416,6 +2420,7 @@ export const useStore = create<StoreState>((set, get) => {
           scorePct,
           passed: record.passed,
           unlockedTopicId,
+          ...(challenge ? { challengeCorrect: challenge.correct } : {}),
         })
       }
       return record

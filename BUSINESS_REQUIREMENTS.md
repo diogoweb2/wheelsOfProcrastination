@@ -533,6 +533,14 @@ The Mistakes report (§14e) was the best page in the app that Ben could not see.
 - **Written in his words, not mine.** It leads with **how many questions there are to go over**, and the percentage it prints large is the share he got **right**. The % wrong stays on each row, where it is information about a question rather than a grade on him.
 - Diogo gets the same tab for his own quizzes, from his own stats — it reads whoever is signed in.
 
+## 14h. 🎯 Challenge question — one more shot at a near-miss (2026-12-02)
+
+- **Who:** Ben's **school curriculum** final tests only — the Grade 7 St. Eugene ladder (`track: 'grade7'`, `isCurriculumTopic`). Not the warm-up (gating or mock), not Dad's own quizzes (maps, Canada, logic, critical thinking…), and not school/chapter quizzes, which have no pass mark (§14b, §14d). Mock and official final tests alike.
+- **When:** the test ends at **70–79%** (`CHALLENGE_MIN_PCT` ≤ score < `PASS_PCT` = 80).
+- **Offer:** before the result, a little straw-hat ship sails to a treasure chest (~2.8 s, CSS + SVG, tap to skip) and asks *"Want to try a challenge question? Get it right and you pass!"* — **Yes / No**. No → the normal fail result.
+- **The question** (`pickChallengeQuestion`): from the topic's active pool, the one he has got wrong most often (lifetime stats, which include this attempt) — **never the hardest**. Questions have no difficulty field, so the hardest is the seen question with the **worst success rate** (correct ÷ seen), and it is left out. No mistake history → a question he missed in this attempt (not the hardest). Nothing fits → no offer, normal result.
+- **One shot.** Right → the test is **passed everywhere a pass counts**: result screen, CONQUERED stamp, Devil Fruit, next topic, Dad's remote banner. Wrong → the normal fail. `scorePct` stays the real score; the record carries `challenge: { qid, correct }` and the remote row `challengeCorrect`. Closing during the offer = No; closing during the question = a miss.
+
 ## 15. Store pages & Treasures (prizes)
 
 - Store pages: **🖼️ Wallpapers** (mystery gacha), **🍇 Treasures**, and **🧾 Orders** (every treasure ever ordered + its paid/pending status). Each profile shops from its OWN shelf with its OWN 🍇; prize logos live in `public/prizes/` and spin like the Luffy tab icon, and a prize **without** a logo spins its emoji instead.

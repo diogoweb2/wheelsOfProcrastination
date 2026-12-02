@@ -7654,3 +7654,34 @@ input, select { font-family: inherit; }
 .map-board--body .map-area--right { fill: var(--green); }
 .map-board--body .map-area--wrong { fill: var(--red); }
 .quiz-flag { font-size: 84px; line-height: 1.1; text-align: center; margin-bottom: 8px; }
+
+/* §14h — the challenge-question offer: a straw-hat ship sails to the treasure (~2.8 s) */
+.chal { text-align: center; overflow: hidden; }
+.chal-scene {
+  position: relative; height: 170px; border-radius: 12px; overflow: hidden; cursor: pointer;
+  background: linear-gradient(#ffb36b 0%, #ffd27f 38%, #60bff5 62%, #2e63a4 100%);
+}
+.chal-sun { position: absolute; width: 54px; height: 54px; border-radius: 50%; background: #fff3b0; right: 18%; top: 22%; box-shadow: 0 0 30px #fff3b0; }
+.chal-ship { position: absolute; width: 120px; height: 100px; bottom: 26px; left: 6%; animation: chal-sail 2.4s cubic-bezier(.3,.7,.4,1) both, chal-bob 1.2s ease-in-out 2.4s infinite alternate; }
+.chal-island { position: absolute; right: 6%; bottom: 30px; width: 90px; height: 40px; border-radius: 50% 50% 0 0; background: #f2d28b; }
+.chal-chest { position: absolute; left: 50%; top: -26px; transform: translateX(-50%); font-size: 34px; animation: chal-pop .5s 2.1s both; }
+.chal-sparkle { position: absolute; left: 62%; top: -40px; font-size: 22px; opacity: 0; animation: chal-shine 1s 2.4s infinite alternate; }
+.chal-waves { position: absolute; left: -20px; right: -20px; bottom: 0; height: 34px; background: repeating-radial-gradient(circle at 20px -6px, transparent 0 14px, #2e63a4 15px 40px); background-size: 40px 34px; animation: chal-waves 1.6s linear infinite; }
+.chal-skip { position: absolute; left: 8px; top: 6px; font-size: 11px; font-weight: 800; color: #06121f; opacity: .55; }
+.chal-score { margin-top: 12px; font-size: 26px; font-weight: 900; color: var(--gold); }
+.chal-ask { margin-top: 6px; font-weight: 900; font-size: 17px; }
+.chal-buttons { margin-top: 14px; opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s; }
+.chal-buttons--on { opacity: 1; transform: none; }
+.chal-scene--done .chal-ship { animation: chal-bob 1.2s ease-in-out infinite alternate; left: 34%; }
+.chal-scene--done .chal-chest { animation: none; }
+.chal-scene--done .chal-sparkle { animation: chal-shine 1s infinite alternate; }
+@keyframes chal-sail { from { left: -40%; } to { left: 34%; } }
+@keyframes chal-bob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-5px) rotate(2deg); } }
+@keyframes chal-pop { from { transform: translateX(-50%) scale(0); } 70% { transform: translateX(-50%) scale(1.25); } to { transform: translateX(-50%) scale(1); } }
+@keyframes chal-shine { from { opacity: 0; } to { opacity: 1; } }
+@keyframes chal-waves { from { background-position: 0 0; } to { background-position: 40px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .chal-ship, .chal-chest, .chal-sparkle, .chal-waves { animation: none !important; }
+  .chal-ship { left: 34%; }
+  .chal-sparkle { opacity: 1; }
+}

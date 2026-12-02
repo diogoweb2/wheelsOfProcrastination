@@ -51,7 +51,11 @@ import {
   MAPS_TRACK,
   warmupAttempts,
   warmupTopicIds,
+  inChallengeBand,
+  isCurriculumTopic,
+  pickChallengeQuestion,
 } from '../logic/quiz'
+import { ChallengeOffer } from './ChallengeOffer'
 import { sfx } from '../audio'
 import { lessonById } from '../quiz/lessons'
 import { canSpeak, speak, stopSpeaking } from '../lib/speak'
@@ -188,6 +192,9 @@ export function QuizSession({ mode, topicId, targetId, stats, preview = false, a
   // the deep-dive lesson currently being read (opened from a wrong answer, or from the test review)
   const [reading, setReading] = useState<{ lessonId: string; then: 'advance' | 'back' } | null>(null)
   const [finished, setFinished] = useState<QuizTestRecord | null>(null)
+  // §14h — the second chance on a 70–79% curriculum test: offered, then the one question
+  const [challenge, setChallenge] = useState<{ step: 'offer' | 'question'; q: QuizQuestion; scorePct: number } | null>(null)
+  const [challengeQ, setChallengeQ] = useState<QuizQuestion | null>(null) // the question asked, for the result screen
   // training: true once he opts to keep practising past the spaced-repetition rest
   const [ignoreRest, setIgnoreRest] = useState(!!onlyIds)
   // §14f — the round of first-goal questions being drilled; empty once there are none left to learn.
@@ -250,21 +257,47 @@ export function QuizSession({ mode, topicId, targetId, stats, preview = false, a
       return
     }
 
-    {
-      const record = isWarmup
-        ? finishWarmupTest(targetId, results)
-        : finishQuizTest(targetId, topicId, mode === 'official', results, authId)
-      log.finish(record)
-      setFinished(record)
-      if (record.passed) {
-        sfx.bigWin()
-        confetti({ particleCount: 160, spread: 100, origin: { y: 0.6 } })
-      } else {
-        sfx.sad()
+    // §14h — a curriculum final test just under the pass mark: offer the challenge first
+    if (!isWarmup && isCurriculumTopic(topic)) {
+      const scorePct = Math.round((results.filter((r) => r.correct).length / results.length) * 100)
+      if (inChallengeBand(scorePct)) {
+        const q = pickChallengeQuestion(pool, target?.quiz.stats ?? stats, results)
+        if (q) {
+          sfx.gem()
+          setChallenge({ step: 'offer', q, scorePct })
+          return
+        }
       }
     }
+
+    finishTest()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [results.length])
+
+  /** Grade and save the test. `challengeResult` = the §14h question, when he took it. */
+  function finishTest(challengeResult?: { qid: string; correct: boolean }) {
+    setChallenge(null)
+    const record = isWarmup
+      ? finishWarmupTest(targetId, results)
+      : finishQuizTest(targetId, topicId, mode === 'official', results, authId, challengeResult)
+    log.finish(record)
+    setFinished(record)
+    if (record.passed) {
+      sfx.bigWin()
+      confetti({ particleCount: 160, spread: 100, origin: { y: 0.6 } })
+    } else {
+      sfx.sad()
+    }
+  }
+
+  /** §14h — the challenge question answered: one shot, then the verdict. */
+  function answerChallenge(q: QuizQuestion, correct: boolean, given: Given = {}) {
+    const timeMs = Date.now() - startRef.current
+    recordQuizAnswer(targetId, q.id, correct, timeMs, false)
+    log.answered(q, correct, given, timeMs)
+    setChallengeQ(q)
+    finishTest({ qid: q.id, correct })
+  }
 
   function advanceTraining(q: QuizQuestion, correctIds: string[], missedIds: string[] = sessionMissed) {
     // questions answered RIGHT this session don't come back (nor, §14d, do the
@@ -429,11 +462,49 @@ export function QuizSession({ mode, topicId, targetId, stats, preview = false, a
     return <ReviewFailed record={reviewRecord} bank={quizBank} topicTitle={topicTitle} onClose={onClose} />
   }
 
+  // ---- §14h challenge: the offer, then the one question ----
+  // Walking out counts as "no" (or as a miss, once the question is up): the test is still graded.
+  if (challenge && !finished) {
+    const leave = () => {
+      finishTest(challenge.step === 'question' ? { qid: challenge.q.id, correct: false } : undefined)
+      onClose()
+    }
+    if (challenge.step === 'offer') {
+      return (
+        <Full landscape={isMapQuiz} onClose={leave} title={`${topicEmoji} One more chance?`}>
+          <ChallengeOffer
+            scorePct={challenge.scorePct}
+            passPct={PASS_PCT}
+            onYes={() => {
+              startRef.current = Date.now()
+              setChallenge({ ...challenge, step: 'question' })
+            }}
+            onNo={() => finishTest()}
+          />
+        </Full>
+      )
+    }
+    return (
+      <Full landscape={isMapQuiz} onClose={leave} title="🎯 Challenge question" confirmClose>
+        <p className="muted" style={{ marginBottom: 10, fontSize: 13, fontWeight: 800 }}>
+          One question, one shot. Get it right and the {topicTitle} test is PASSED.
+        </p>
+        <QuestionCard
+          key={challenge.q.id}
+          q={challenge.q}
+          onAnswer={(correct, given) => answerChallenge(challenge.q, correct, given)}
+          instantMark={false}
+        />
+      </Full>
+    )
+  }
+
   // ---- results screen (tests) ----
   if (finished) {
     return (
       <TestResults
         record={finished}
+        challengeQ={challengeQ}
         plan={plan}
         mode={mode}
         bank={quizBank}
@@ -687,8 +758,9 @@ function ReviewFailed({ record, bank, topicTitle, onClose }: { record: QuizTestR
 
 // --- results ---------------------------------------------------------------
 
-function TestResults({ record, plan, mode, bank, onClose, onRead }: { record: QuizTestRecord; plan: QuizQuestion[]; mode: QuizMode; bank: QuizQuestion[]; onClose: () => void; onRead: (lessonId: string) => void }) {
+function TestResults({ record, challengeQ, plan, mode, bank, onClose, onRead }: { record: QuizTestRecord; challengeQ?: QuizQuestion | null; plan: QuizQuestion[]; mode: QuizMode; bank: QuizQuestion[]; onClose: () => void; onRead: (lessonId: string) => void }) {
   const byId = new Map(plan.map((q) => [q.id, q]))
+  const wonChallenge = !!record.challenge?.correct
   const right = record.results.filter((r) => r.correct).length
   const isWarmup = mode === 'warmup'
   // §14c — the rehearsal's own verdict: which seas leaked, weakest first. The
@@ -707,7 +779,11 @@ function TestResults({ record, plan, mode, bank, onClose, onRead }: { record: Qu
           {right}/{record.results.length} correct · pass mark {isWarmup ? REVIEW_PASS_PCT : PASS_PCT}%
         </div>
         <p style={{ marginTop: 10, fontWeight: 800 }}>
-          {record.passed
+          {wonChallenge
+            ? mode === 'official'
+              ? 'CHALLENGE WON — PASSED! The topic is conquered — check your treasure! 🍇'
+              : 'Challenge won — you would PASS the real one. Tell Dad you’re ready! 💪'
+            : record.passed
             ? isWarmup
               ? 'Old seas still yours! The warm-up before your next final test won’t catch you out. 🧠'
               : mode === 'official'
@@ -720,6 +796,29 @@ function TestResults({ record, plan, mode, bank, onClose, onRead }: { record: Qu
                 : 'Almost! A little more training and the flag is yours.'}
         </p>
       </div>
+
+      {record.challenge && challengeQ && (
+        <>
+          <div className="h2">🎯 Challenge question</div>
+          <div className="card" style={{ marginBottom: 14, borderColor: record.challenge.correct ? 'var(--green)' : 'var(--red)' }}>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ fontSize: 18 }}>{record.challenge.correct ? '✅' : '❌'}</div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 800, fontSize: 14 }}>{challengeQ.emoji} {challengeQ.prompt}</div>
+                {!record.challenge.correct && (
+                  <div style={{ fontSize: 13, marginTop: 4 }}>
+                    Right answer: <b style={{ color: 'var(--green)' }}>{correctAnswerText(challengeQ)}</b>
+                  </div>
+                )}
+                {!record.challenge.correct && challengeQ.funFact && (
+                  <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>💡 {challengeQ.funFact}</div>
+                )}
+                {!record.challenge.correct && <SeLessonButton subtopicId={challengeQ.seSubtopic} small />}
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       {fog.length > 0 && (
         <>

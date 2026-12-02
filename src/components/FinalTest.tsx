@@ -221,7 +221,9 @@ function AdminResultBanners() {
                   ? `Ben walked out of the ${topic?.title} final test`
                   : t.reviewFailed
                     ? `Ben missed the warm-up review — ${t.scorePct}% — no ${topic?.title} test`
-                    : `Ben ${t.passed ? 'PASSED' : 'failed'} the ${topic?.title} final test — ${t.scorePct}%`}
+                    : `Ben ${t.passed ? 'PASSED' : 'failed'} the ${topic?.title} final test — ${t.scorePct}%${
+                        t.challengeCorrect === true ? ' + the challenge question 🎯' : t.challengeCorrect === false ? ', missed the challenge question' : ''
+                      }`}
               </div>
               <div style={{ fontSize: 11, opacity: 0.9 }}>
                 {t.status === 'abandoned'

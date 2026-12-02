@@ -585,6 +585,12 @@ export function prerequisiteOf(topic: QuizTopic): QuizTopic | undefined {
 
 export const REPEAT_FACTOR = 0.5 // reward halves once a question has ever been answered correctly
 export const PASS_PCT = 80 // back to 80 (Oct 2026): 85 made a single slip cost the whole test
+/**
+ * §14h — the CHALLENGE QUESTION. A final test on a curriculum topic that lands
+ * at CHALLENGE_MIN_PCT or above but under PASS_PCT is offered one question; get
+ * it right and the test counts as passed.
+ */
+export const CHALLENGE_MIN_PCT = 70
 export const PRIZE_WINDOW_DAYS = 30 // the rolling window every prize limit is counted over
 export const TEST_TIME_BUDGET_MS = 18 * 60_000 // keep the whole test under ~20 min
 export const TEST_MIN_QUESTIONS = 15
@@ -1368,4 +1374,54 @@ export const WARMUP_KEEP = 5
 /** Every standalone warm-up he has run, oldest first. */
 export function warmupAttempts(data: AppData): QuizTestRecord[] {
   return data.quiz.tests.filter((t) => t.review && t.topicId === WARMUP_TOPIC_ID)
+}
+
+// --- §14h challenge question --------------------------------------------------
+
+/**
+ * §14h — Ben's school curriculum: the Grade 7 St. Eugene ladder. It is the only
+ * set of Ben's topics that is both his real school year AND sits a final test
+ * with a pass mark (school + chapter quizzes are Berries-only, §14b/§14d, and
+ * never pass or fail). Maps, Canada, logic and the rest are Dad's own quizzes.
+ */
+export function isCurriculumTopic(t: QuizTopic | undefined): boolean {
+  return !!t && t.owner === 'ben' && t.track === 'grade7'
+}
+
+/** §14h — is this test score the one that earns the offer? */
+export function inChallengeBand(scorePct: number): boolean {
+  return scorePct >= CHALLENGE_MIN_PCT && scorePct < PASS_PCT
+}
+
+/**
+ * §14h — the one question offered as the second chance, or null (no offer).
+ *
+ * The question he has got wrong most often in this topic (lifetime stats, which
+ * already include this attempt) — but never the hardest one. Questions carry no
+ * difficulty field, so "hardest" is the seen question with the worst success
+ * rate (correct / seen; ties: more misses, then id), and it is left out.
+ * No mistake history at all → a question he missed in this attempt, again not
+ * the hardest. Nothing left → null, and the normal result shows.
+ */
+export function pickChallengeQuestion(
+  pool: QuizQuestion[],
+  stats: Record<string, QuizStat>,
+  results: { qid: string; correct: boolean }[],
+): QuizQuestion | null {
+  const rate = (q: QuizQuestion) => {
+    const s = stats[q.id]
+    return s && s.seen > 0 ? s.correct / s.seen : 1
+  }
+  const wrong = (q: QuizQuestion) => stats[q.id]?.wrong ?? 0
+  const seen = pool.filter((q) => (stats[q.id]?.seen ?? 0) > 0)
+  const hardest = [...seen].sort((a, b) => rate(a) - rate(b) || wrong(b) - wrong(a) || a.id.localeCompare(b.id))[0]
+  const allowed = pool.filter((q) => q.id !== hardest?.id)
+
+  const missed = allowed
+    .filter((q) => wrong(q) > 0)
+    .sort((a, b) => wrong(b) - wrong(a) || rate(a) - rate(b) || a.id.localeCompare(b.id))
+  if (missed.length > 0) return missed[0]
+
+  const missedNow = new Set(results.filter((r) => !r.correct).map((r) => r.qid))
+  return allowed.find((q) => missedNow.has(q.id)) ?? null
 }
