@@ -257,8 +257,8 @@ export function QuizSession({ mode, topicId, targetId, stats, preview = false, a
       return
     }
 
-    // §14h — a curriculum final test just under the pass mark: offer the challenge first
-    if (!isWarmup && isCurriculumTopic(topic)) {
+    // §14h — an OFFICIAL curriculum final test just under the pass mark: offer the challenge first (never a mock)
+    if (mode === 'official' && isCurriculumTopic(topic)) {
       const scorePct = Math.round((results.filter((r) => r.correct).length / results.length) * 100)
       if (inChallengeBand(scorePct)) {
         const q = pickChallengeQuestion(pool, target?.quiz.stats ?? stats, results)
@@ -780,9 +780,7 @@ function TestResults({ record, challengeQ, plan, mode, bank, onClose, onRead }: 
         </div>
         <p style={{ marginTop: 10, fontWeight: 800 }}>
           {wonChallenge
-            ? mode === 'official'
-              ? 'CHALLENGE WON — PASSED! The topic is conquered — check your treasure! 🍇'
-              : 'Challenge won — you would PASS the real one. Tell Dad you’re ready! 💪'
+            ? 'CHALLENGE WON — PASSED! The topic is conquered — check your treasure! 🍇'
             : record.passed
             ? isWarmup
               ? 'Old seas still yours! The warm-up before your next final test won’t catch you out. 🧠'
