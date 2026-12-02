@@ -326,6 +326,10 @@ export interface QuizQuestion {
   points: number // Berries for a first-ever correct answer in training
   funFact?: string // shown after answering in training
   status: 'active' | 'removed' | 'pending' // pending = AI-regenerated, awaiting parent review
+  /** §14i — when a parent took it out from the question screen (the 🚫 button) */
+  removedAt?: string
+  /** §14i — why: 'too-hard' = removed from the question screen; absent = removed from the question bank browser */
+  removedWhy?: 'too-hard'
   createdAt: string
   freshAt?: string // set when the weekly AI review adds/updates a question → "NEW" badge + training priority until seen again
   lessonId?: string // deep-dive explanation offered after a wrong answer (see src/quiz/lessons.ts)

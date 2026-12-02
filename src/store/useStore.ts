@@ -602,6 +602,12 @@ interface StoreState {
   revokeDevilFruit: (targetId: string, topicId: string) => void // admin: undo a bonus 🍇 (never below 0)
   removeQuizQuestion: (qid: string) => void // admin: flag removed (stays in db so AI won't regenerate it)
   approveQuizQuestion: (qid: string) => void // admin: pending → active (also restores removed)
+  /**
+   * §14i — the parent's 🚫 on a quiz question screen (after the security
+   * question): flag it removed in the shared bank, so no quiz on any device
+   * serves it again, and swap today's Question of the Day if it was this one.
+   */
+  removeQuestionTooHard: (qid: string) => void
   // --- prizes (each profile buys from its own catalog with its own 🍇) ---
   buyGiftCard: (itemId: string) => 'ok' | 'broke' | 'cooldown'
   markGiftCardPaid: (targetId: string, purchaseId: string) => void // admin settles a purchase
@@ -2541,7 +2547,9 @@ export const useStore = create<StoreState>((set, get) => {
         if (cur) commit((d) => { delete d.quiz.daily })
         return
       }
-      if (cur && cur.day === today) return // already set up for today
+      // already set up for today — unless §14i took today's question out before he answered it
+      const curRemoved = !!cur && cur.state !== 'done' && quizBank.find((q) => q.id === cur.qid)?.status === 'removed'
+      if (cur && cur.day === today && !curRemoved) return
       const qid = pickDailyQuestion(quizBank, data.quiz, today)
       const needsPenalty = !!cur && cur.day < today && cur.state !== 'done'
       if (!qid && !needsPenalty && !cur) return // nothing trained yet, nothing to clean up — skip the write
@@ -2653,7 +2661,21 @@ export const useStore = create<StoreState>((set, get) => {
     },
 
     approveQuizQuestion(qid) {
-      saveBank(get().quizBank.map((q) => (q.id === qid ? { ...q, status: 'active' as const } : q)))
+      saveBank(
+        get().quizBank.map((q) => {
+          if (q.id !== qid) return q
+          // Firestore refuses `undefined`, so the §14i stamps are dropped, not blanked
+          const { removedAt: _at, removedWhy: _why, ...rest } = q
+          return { ...rest, status: 'active' as const }
+        }),
+      )
+    },
+
+    removeQuestionTooHard(qid) {
+      const removedAt = new Date().toISOString()
+      saveBank(get().quizBank.map((q) => (q.id === qid ? { ...q, status: 'removed' as const, removedAt, removedWhy: 'too-hard' as const } : q)))
+      // today's Question of the Day may be this very question: pick another
+      get().refreshDailyQuiz()
     },
 
     // --- gift cards ----------------------------------------------------------

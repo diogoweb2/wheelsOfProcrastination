@@ -56,6 +56,7 @@ import {
   pickChallengeQuestion,
 } from '../logic/quiz'
 import { ChallengeOffer } from './ChallengeOffer'
+import { RemoveQuestionButton } from './RemoveQuestionButton'
 import { sfx } from '../audio'
 import { lessonById } from '../quiz/lessons'
 import { canSpeak, speak, stopSpeaking } from '../lib/speak'
@@ -162,8 +163,14 @@ export function QuizSession({ mode, topicId, targetId, stats, preview = false, a
     () => (reviewPlan.length > 0 ? 'review' : 'test'),
   )
   const [reviewRecord, setReviewRecord] = useState<QuizTestRecord | null>(null)
+  // §14i — questions the parent removed during this sitting: gone from the plan,
+  // so they count neither right nor wrong and the percentage is taken without them
+  const [dropped, setDropped] = useState<string[]>([])
   // the review results stay paired with the review plan until he moves on
-  const plan = stage === 'test' ? testPlan : reviewPlan
+  const plan = useMemo(
+    () => (stage === 'test' ? testPlan : reviewPlan).filter((q) => !dropped.includes(q.id)),
+    [stage, testPlan, reviewPlan, dropped],
+  )
 
   const [results, setResults] = useState<{ qid: string; correct: boolean }[]>([])
   const [recent, setRecent] = useState<string[]>([]) // training: recently shown, to avoid instant repeats
@@ -245,6 +252,8 @@ export function QuizSession({ mode, topicId, targetId, stats, preview = false, a
   // ---- test: finish when all answered ----
   useEffect(() => {
     if (mode === 'training' || preview || plan.length === 0 || results.length !== plan.length || finished) return
+    if (stage === 'review-passed' || stage === 'review-failed') return // already graded
+    if (challenge) return // §14h — the offer is up
 
     // the warm-up round grades itself first — a fail stops the run here
     if (stage === 'review') {
@@ -272,7 +281,7 @@ export function QuizSession({ mode, topicId, targetId, stats, preview = false, a
 
     finishTest()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [results.length])
+  }, [results.length, plan.length]) // §14i — removing the last unanswered question ends the test too
 
   /** Grade and save the test. `challengeResult` = the §14h question, when he took it. */
   function finishTest(challengeResult?: { qid: string; correct: boolean }) {
@@ -297,6 +306,25 @@ export function QuizSession({ mode, topicId, targetId, stats, preview = false, a
     log.answered(q, correct, given, timeMs)
     setChallengeQ(q)
     finishTest({ qid: q.id, correct })
+  }
+
+  /**
+   * §14i — the parent removed the question on screen (the store has already
+   * flagged it in the shared bank). A test just loses it from the plan; training
+   * moves on as if it had been cleared, without paying or counting anything.
+   */
+  function dropQuestion(q: QuizQuestion) {
+    setDropped((d) => (d.includes(q.id) ? d : [...d, q.id]))
+    if (mode === 'training') advanceTraining(q, [...sessionCorrect, q.id])
+  }
+
+  /** §14i — the challenge question itself was removed: offer another, or grade without one. */
+  function dropChallenge(q: QuizQuestion) {
+    if (!challenge) return
+    const next = pickChallengeQuestion(pool.filter((x) => x.id !== q.id), target?.quiz.stats ?? stats, results)
+    startRef.current = Date.now()
+    if (next) setChallenge({ ...challenge, q: next })
+    else finishTest()
   }
 
   function advanceTraining(q: QuizQuestion, correctIds: string[], missedIds: string[] = sessionMissed) {
@@ -494,6 +522,7 @@ export function QuizSession({ mode, topicId, targetId, stats, preview = false, a
           q={challenge.q}
           onAnswer={(correct, given) => answerChallenge(challenge.q, correct, given)}
           instantMark={false}
+          onRemove={() => dropChallenge(challenge.q)}
         />
       </Full>
     )
@@ -628,7 +657,14 @@ export function QuizSession({ mode, topicId, targetId, stats, preview = false, a
       )}
 
       {question && !feedback && (
-        <QuestionCard key={question.id} q={question} fresh={isFresh(question, stats[question.id])} onAnswer={submit} instantMark={mode === 'training'} />
+        <QuestionCard
+          key={question.id}
+          q={question}
+          fresh={isFresh(question, stats[question.id])}
+          onAnswer={submit}
+          instantMark={mode === 'training'}
+          onRemove={() => dropQuestion(question)}
+        />
       )}
 
       {/* training: only WRONG answers pause the flow, so the right answer sinks in */}
@@ -900,7 +936,7 @@ function readAloudText(q: QuizQuestion, options: string[]): string {
   return prompt
 }
 
-export function QuestionCard({ q, fresh, onAnswer, instantMark }: { q: QuizQuestion; fresh?: boolean; onAnswer: (correct: boolean, given?: Given) => void; instantMark: boolean }) {
+export function QuestionCard({ q, fresh, onAnswer, instantMark, onRemove }: { q: QuizQuestion; fresh?: boolean; onAnswer: (correct: boolean, given?: Given) => void; instantMark: boolean; /** §14i — the parent removed it (behind the security question): move on without it */ onRemove?: () => void }) {
   // picked here, not in ChoiceQ, so 🔊 reads the options in the order they are drawn
   const options = useMemo(() => (q.type === 'choice' ? pickChoiceOptions(q) : []), [q.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const rate = useStore((s) => s.data.steugene?.speak?.rate ?? 0.9) // the same voice speed he chose in St. Eugene
@@ -958,6 +994,11 @@ export function QuestionCard({ q, fresh, onAnswer, instantMark }: { q: QuizQuest
       {q.type === 'match' && <MatchQ q={q} onAnswer={onAnswer} />}
       {q.type === 'order' && <OrderQ q={q} onAnswer={onAnswer} />}
       {q.type === 'map' && <MapQ q={q} onAnswer={onAnswer} instantMark={instantMark} />}
+      {onRemove && (
+        <div className="quiz-remove-row">
+          <RemoveQuestionButton q={q} onRemoved={onRemove} />
+        </div>
+      )}
     </div>
   )
 }

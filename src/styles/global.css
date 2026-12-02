@@ -7685,3 +7685,17 @@ input, select { font-family: inherit; }
   .chal-ship { left: 34%; }
   .chal-sparkle { opacity: 1; }
 }
+
+/* §14i — the parent's 🚫 on a quiz question: faded, small, out of the way */
+.quiz-remove-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+.quiz-remove-btn {
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.3;
+  cursor: pointer;
+  filter: grayscale(1);
+}
+.quiz-remove-btn:hover, .quiz-remove-btn:focus-visible { opacity: 0.8; }

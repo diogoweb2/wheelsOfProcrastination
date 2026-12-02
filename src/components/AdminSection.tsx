@@ -77,6 +77,7 @@ export function AdminSection({ tab = 'freezes' }: { tab?: string } = {}) {
 
       {tab === 'academies' && (
         <>
+          <RemovedQuestions />
           <div className="muted" style={{ fontSize: 12, margin: '10px 0 6px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1 }}>
             ⚔️ Ben’s academy
           </div>
@@ -829,6 +830,49 @@ function Stepper({
 
 function slug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20) || 'treasure'
+}
+
+/**
+ * §14i — every question taken out of the quizzes, newest 🚫 first, each with
+ * ↩ Restore. The 🚫 removals (from a question screen, "too hard") lead; ones cut
+ * in a topic's question bank browser follow.
+ */
+function RemovedQuestions() {
+  const { quizBank, approveQuizQuestion } = useStore()
+  const removed = quizBank
+    .filter((q) => q.status === 'removed')
+    .sort((a, b) => (b.removedAt ?? '').localeCompare(a.removedAt ?? '') || a.topicId.localeCompare(b.topicId))
+  if (removed.length === 0) return null
+  const tooHard = removed.filter((q) => q.removedWhy === 'too-hard').length
+  const titleOf = (topicId: string) => {
+    const t = topicsFor(KID_ID).concat(topicsFor(PARENT_ID)).find((x) => x.id === topicId)
+    return t ? `${t.emoji} ${t.title}` : topicId
+  }
+  return (
+    <details className="card" style={{ marginBottom: 10 }} open={tooHard > 0}>
+      <summary style={{ fontWeight: 900, cursor: 'pointer' }}>
+        🚫 Removed questions · {removed.length}
+        {tooHard > 0 && <span className="muted"> ({tooHard} as too hard)</span>}
+      </summary>
+      <p className="muted" style={{ fontSize: 12, margin: '6px 0' }}>
+        Out of every quiz on every device. Restore puts one back in play.
+      </p>
+      {removed.map((q) => (
+        <div key={q.id} style={{ display: 'flex', gap: 8, alignItems: 'center', borderTop: '1px solid var(--line)', padding: '8px 0' }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 800, fontSize: 14 }}>{q.emoji} {q.prompt}</div>
+            <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
+              {titleOf(q.topicId)} · <b>{correctAnswerText(q)}</b>
+              {q.removedWhy === 'too-hard' ? ` · 🚫 too hard${q.removedAt ? `, ${q.removedAt.slice(0, 10)}` : ''}` : ' · question bank'}
+            </div>
+          </div>
+          <button className="btn btn--ghost btn--small" style={{ width: 'auto' }} onClick={() => { sfx.click(); approveQuizQuestion(q.id) }}>
+            ↩ Restore
+          </button>
+        </div>
+      ))}
+    </details>
+  )
 }
 
 function PendingReview({ pending }: { pending: QuizQuestion[] }) {

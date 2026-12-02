@@ -33,7 +33,8 @@ export function QuestionOfTheDay() {
     }
   }, [qotdOpen, daily?.qid, daily?.state])
 
-  if (!qotdOpen || !daily || daily.state === 'done' || !q || !topic) return null
+  // §14i — a question a parent removed is never served; the store swaps in another
+  if (!qotdOpen || !daily || daily.state === 'done' || !q || !topic || q.status === 'removed') return null
 
   function answer(correct: boolean, given: Given = {}) {
     const delta = answerDailyQuiz(correct, Date.now() - startRef.current)
@@ -75,7 +76,7 @@ export function QuestionOfTheDay() {
               Nail it for <b style={{ color: 'var(--gold)' }}>+{win} 🪙</b> · miss it and it’s{' '}
               <b style={{ color: 'var(--red)' }}>−{loss} 🪙</b>
             </p>
-            <QuestionCard key={q.id} q={q} onAnswer={answer} instantMark />
+            <QuestionCard key={q.id} q={q} onAnswer={answer} instantMark onRemove={() => setResult(null)} />
             {daily.state === 'unseen' && (
               <button
                 className="btn btn--ghost btn--small"
