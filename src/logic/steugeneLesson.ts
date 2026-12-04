@@ -305,6 +305,21 @@ export function seFixGroups(locks: SeFixLock[]): { subtopicId: string; left: SeA
  * questions when the pack was read (`seAsBuild`, §24y), so what is left to
  * re-order is the questions that genuinely pick from their own options.
  */
+/**
+ * Question ids whose answer he has ALREADY been shown (§24f).
+ *
+ * The first miss on a question reveals the answer — that is the teaching.
+ * Every miss is sealed in a lock, so a question that sits in a lock from
+ * before this run has had its answer shown once. Missing it again (in
+ * "mistakes to fix", a review, anywhere) must not hand it over a second
+ * time: a free answer on the redo turns the redo into copying.
+ */
+export function seAnswerShown(locks: SeFixLock[], runStartedAt: number): Set<string> {
+  const ids = new Set<string>()
+  for (const l of locks) for (const m of l.mistakes) if (m.at < runStartedAt) ids.add(m.id)
+  return ids
+}
+
 export function seForFix(b: SeBlock, seed: string | number = ''): SeBlock {
   if (b.kind !== 'choice') return b
   // Seeded on the card and the run, never on Math.random: the player

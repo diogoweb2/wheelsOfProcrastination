@@ -14,13 +14,13 @@
 //    rather than handing him the answer he just missed.
 //  - He may ask BEFORE answering (§24p). "I don't get it yet" hands him that
 //    same walk-through up front, and the answer still counts.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import confetti from 'canvas-confetti'
 import { useStore } from '../../store/useStore'
 import { sfx } from '../../audio'
 import { seFind } from '../../logic/steugene'
 import { packFor } from '../../steugene/packs'
-import { SE_WARM_INTRO, seAvailable, seBuildRight, seBuilt, seForFix, seTiles, seWithChecks } from '../../logic/steugeneLesson'
+import { SE_WARM_INTRO, seAnswerShown, seAvailable, seBuildRight, seBuilt, seForFix, seTiles, seWithChecks } from '../../logic/steugeneLesson'
 import { speak, stopSpeaking, canSpeak } from '../../lib/speak'
 import { SeArtwork } from './SeArtwork'
 import { SeCalculator } from './SeCalculator'
@@ -118,6 +118,17 @@ function SpeakButton({ text, rate }: { text: string; rate: number }) {
 
 // --- the player --------------------------------------------------------------
 
+/**
+ * Question ids whose answer he has already been shown once (§24f). A second
+ * miss on one of these says it is wrong and nothing more — no right option
+ * lit up, no `why`, no board filled in, no "→ expected" on the result card.
+ */
+const AnswerShown = createContext<Set<string>>(new Set())
+const useAnswerShown = (id: string) => useContext(AnswerShown).has(id)
+
+/** Said instead of the answer on a second miss. */
+const ANSWER_HIDDEN = 'You have seen this one before, so the answer stays hidden this time. Ask Dad to go through it with you.'
+
 export function LessonPlayer({ onLeave }: { onLeave: () => void }) {
   const { data, seDesk, seTick, seAdvance, seRecord, seFinish } = useStore()
   const run = data.steugene.run
@@ -155,6 +166,11 @@ export function LessonPlayer({ onLeave }: { onLeave: () => void }) {
     // on the object would rebuild this deck about once a minute.
   }, [run?.startedAt, run?.subtopicId, run?.fix, seDesk.generated]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const shown = useMemo(
+    () => (run ? seAnswerShown(data.steugene.locks, run.startedAt) : new Set<string>()),
+    [run?.startedAt, data.steugene.locks], // eslint-disable-line react-hooks/exhaustive-deps
+  )
+
   const [finished, setFinished] = useState(false)
   // §24ab — asked for once, open for the rest of the lesson. Re-deciding to
   // ask on every card is the friction the plan exists to remove.
@@ -185,12 +201,14 @@ export function LessonPlayer({ onLeave }: { onLeave: () => void }) {
 
   if (finished || done) {
     return (
-      <LessonResult
-        onClose={() => {
-          seFinish()
-          onLeave()
-        }}
-      />
+      <AnswerShown.Provider value={shown}>
+        <LessonResult
+          onClose={() => {
+            seFinish()
+            onLeave()
+          }}
+        />
+      </AnswerShown.Provider>
     )
   }
 
@@ -251,6 +269,7 @@ export function LessonPlayer({ onLeave }: { onLeave: () => void }) {
         )}
       </div>
 
+      <AnswerShown.Provider value={shown}>
       <div key={block.id} className="se-card-in">
         {block.kind === 'explain' && <ExplainCard block={block} speakOn={speakOn} rate={rate} onNext={next} />}
         {block.kind === 'choice' && (
@@ -296,6 +315,7 @@ export function LessonPlayer({ onLeave }: { onLeave: () => void }) {
           <VideoCard block={block} speakOn={speakOn} rate={rate} onNext={next} onRecord={seRecord} />
         )}
       </div>
+      </AnswerShown.Provider>
 
       {/* §24o — maths only. Nothing in History is helped by a keypad, and an
           extra thing on the screen is a cost whenever it is not a help. */}
@@ -498,11 +518,14 @@ function Verdict({
   why,
   steps,
   helped,
+  hideAnswer = false,
   rate,
   speakOn,
   onNext,
 }: {
   right: boolean
+  /** A second miss on this question: say it is wrong, never what is right. */
+  hideAnswer?: boolean
   why: string
   steps?: SeStep[]
   /** He asked for the nudge first (§24p). */
@@ -512,7 +535,10 @@ function Verdict({
   onNext: () => void
 }) {
   const walk = right ? [] : (steps ?? [])
-  const spoken = right ? `Yes. ${why}` : `Not this time. ${why}`
+  // The walk stays even when the answer is hidden: it is worked on other
+  // numbers (§24f), so it teaches the move without handing over the answer.
+  const said = !right && hideAnswer ? ANSWER_HIDDEN : why
+  const spoken = right ? `Yes. ${said}` : `Not this time. ${said}`
   useAutoRead(spoken, speakOn, rate)
 
   return (
@@ -523,7 +549,7 @@ function Verdict({
         <strong>{right ? (helped ? '✅ Yes — you asked, then you got it' : '✅ Yes') : '❌ Not this time'}</strong>
         <SpeakButton text={spoken} rate={rate} />
       </div>
-      <p>{why}</p>
+      {said && <p>{said}</p>}
 
       {walk.length > 0 && (
         <Walk steps={walk} label="Same move, different number:" speakOn={speakOn} rate={rate} />
@@ -559,6 +585,7 @@ function ChoiceCard({
 }) {
   const [picked, setPicked] = useState<number | null>(null)
   const [helped, setHelped] = useState(false)
+  const hideAnswer = useAnswerShown(block.id)
   const spoken = `${block.prompt}. ${block.options.map((o, i) => `${i + 1}. ${o}`).join('. ')}`
   useAutoRead(picked === null && !helped ? spoken : '', speakOn, rate)
 
@@ -596,7 +623,15 @@ function ChoiceCard({
           <button
             key={i}
             className={`se-option${
-              picked === null ? '' : i === block.answer ? ' se-option--right' : i === picked ? ' se-option--wrong' : ' se-option--dim'
+              picked === null
+                ? ''
+                : i === picked
+                  ? i === block.answer
+                    ? ' se-option--right'
+                    : ' se-option--wrong'
+                  : i === block.answer && !hideAnswer
+                    ? ' se-option--right'
+                    : ' se-option--dim'
             }`}
             disabled={picked !== null}
             onClick={() => choose(i)}
@@ -619,6 +654,7 @@ function ChoiceCard({
           why={block.why}
           steps={block.steps}
           helped={helped}
+          hideAnswer={hideAnswer}
           rate={rate}
           speakOn={speakOn}
           onNext={onNext}
@@ -664,6 +700,7 @@ function BuildCard({
   const [used, setUsed] = useState<number[]>([])
   const [locked, setLocked] = useState<boolean | null>(null)
   const [helped, setHelped] = useState(false)
+  const hideAnswer = useAnswerShown(block.id)
 
   const built = used.map((i) => tiles[i]).join('')
   useAutoRead(locked === null && !helped ? block.prompt : '', speakOn, rate)
@@ -757,6 +794,7 @@ function BuildCard({
           why={block.why}
           steps={block.steps}
           helped={helped}
+          hideAnswer={hideAnswer}
           rate={rate}
           speakOn={speakOn}
           onNext={onNext}
@@ -858,6 +896,7 @@ function GameCard({
   onRecord: Record_
 }) {
   const [right, setRight] = useState<boolean | null>(null)
+  const hideAnswer = useAnswerShown(block.id)
 
   const finish = (miss?: Miss) => {
     if (right !== null) return
@@ -880,11 +919,11 @@ function GameCard({
   return (
     <div className="card se-card">
       <div className="se-prompt">🎮 {block.title}</div>
-      {block.game.mode === 'order' && <OrderGame game={block.game} onMiss={finish} onWin={() => finish()} />}
-      {block.game.mode === 'pair' && <PairGame game={block.game} onMiss={finish} onWin={() => finish()} />}
-      {block.game.mode === 'line' && <LineGame game={block.game} onMiss={finish} onWin={() => finish()} />}
+      {block.game.mode === 'order' && <OrderGame game={block.game} hideAnswer={hideAnswer} onMiss={finish} onWin={() => finish()} />}
+      {block.game.mode === 'pair' && <PairGame game={block.game} hideAnswer={hideAnswer} onMiss={finish} onWin={() => finish()} />}
+      {block.game.mode === 'line' && <LineGame game={block.game} hideAnswer={hideAnswer} onMiss={finish} onWin={() => finish()} />}
       {right !== null && (
-        <Verdict right={right} why={block.why ?? ''} rate={rate} speakOn={speakOn} onNext={onNext} />
+        <Verdict right={right} why={block.why ?? ''} hideAnswer={hideAnswer} rate={rate} speakOn={speakOn} onNext={onNext} />
       )}
     </div>
   )
@@ -892,10 +931,12 @@ function GameCard({
 
 function OrderGame({
   game,
+  hideAnswer,
   onMiss,
   onWin,
 }: {
   game: Extract<SeGame['game'], { mode: 'order' }>
+  hideAnswer: boolean
   onMiss: (miss: Miss) => void
   onWin: () => void
 }) {
@@ -923,7 +964,7 @@ function OrderGame({
       {/* After a miss the row fills in the whole right order: the answer is
           shown, never left for another go. */}
       <div className="se-order__done">
-        {(missed !== null ? sorted.map((v) => v.label) : placed).map((l) => (
+        {(missed !== null && !hideAnswer ? sorted.map((v) => v.label) : placed).map((l) => (
           <span key={l} className="se-chip se-chip--done">
             {l}
           </span>
@@ -949,10 +990,12 @@ function OrderGame({
 
 function PairGame({
   game,
+  hideAnswer,
   onMiss,
   onWin,
 }: {
   game: Extract<SeGame['game'], { mode: 'pair' }>
+  hideAnswer: boolean
   onMiss: (miss: Miss) => void
   onWin: () => void
 }) {
@@ -962,7 +1005,7 @@ function PairGame({
   const [missed, setMissed] = useState(false)
   // After a miss the right column lines up with the left, so every row reads
   // as a correct pair — that is the answer, shown.
-  const rights = missed ? game.pairs.map((p) => p[1]) : shuffled
+  const rights = missed && !hideAnswer ? game.pairs.map((p) => p[1]) : shuffled
 
   const tapRight = (r: string) => {
     if (missed || !held || matched.includes(r)) return
@@ -1021,10 +1064,12 @@ function PairGame({
 
 function LineGame({
   game,
+  hideAnswer,
   onMiss,
   onWin,
 }: {
   game: Extract<SeGame['game'], { mode: 'line' }>
+  hideAnswer: boolean
   onMiss: (miss: Miss) => void
   onWin: () => void
 }) {
@@ -1060,7 +1105,7 @@ function LineGame({
                 ? ''
                 : v === missed
                   ? ' se-line__spot--wrong se-shake'
-                  : target && Math.abs(v - target.at) < 1e-6
+                  : !hideAnswer && target && Math.abs(v - target.at) < 1e-6
                     ? ' se-line__spot--right'
                     : ''
             }`}
@@ -1088,6 +1133,7 @@ function LineGame({
  */
 function LessonResult({ onClose }: { onClose: () => void }) {
   const { data } = useStore()
+  const shown = useContext(AnswerShown)
   const run = data.steugene.run
   const where = run ? seFind(run.subtopicId) : null
   const answers = run?.answers ?? []
@@ -1159,7 +1205,11 @@ function LessonResult({ onClose }: { onClose: () => void }) {
               <div className="se-miss__a">
                 <span className="se-miss__given">{m.given}</span>
                 <span className="muted"> → </span>
-                <span className="se-miss__right">{m.expected}</span>
+                {shown.has(m.id) ? (
+                  <span className="muted">ask Dad</span>
+                ) : (
+                  <span className="se-miss__right">{m.expected}</span>
+                )}
               </div>
             </div>
           ))}
