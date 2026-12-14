@@ -51,6 +51,8 @@ import { sfx } from './audio'
 
 const CardBinderScreen = lazy(() => import('./screens/CardBinderScreen').then((m) => ({ default: m.CardBinderScreen })))
 const OptcgScreen = lazy(() => import('./screens/OptcgScreen').then((m) => ({ default: m.OptcgScreen })))
+// §27 — one test's lesson + quiz: only the device that opens it downloads it.
+const TestPrepScreen = lazy(() => import('./screens/TestPrepScreen').then((m) => ({ default: m.TestPrepScreen })))
 
 export default function App() {
   const { data, activeProfileId, ready, cloudError, saveError, dismissSaveError, rollover, kidData, markGiftCardPaid, ackBankPayback, market, trades, duels, settleDuels, answerChallenge, boardGames, settleBoardGames, answerBoardChallenge, seaBattles, settleSeaBattles, answerSeaChallenge, freezeRequests, refreshDailyQuiz, dataLoaded, quizBankLoaded, registerPushDevice, essays, essayTopics, pushEvent, markRobloxSeen } = useStore()
@@ -833,6 +835,12 @@ function AppBodyRouter({
       )
     case 'steugene7':
       return <StEugeneScreen tab={open.tab} setTab={setTab} />
+    case 'testprep':
+      return (
+        <Suspense fallback={<div className="screen"><p className="muted">Opening the lesson…</p></div>}>
+          <TestPrepScreen tab={open.tab} setTab={setTab} />
+        </Suspense>
+      )
     case 'gym':
       return <GymScreen tab={open.tab} />
     case 'fclock':

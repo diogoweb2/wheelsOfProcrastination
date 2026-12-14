@@ -1,7 +1,7 @@
 # Wheels of Procrastination — Business Requirements
 
 > Living document. Update this file whenever a rule changes. The code should always match this doc.
-> Last updated: 2026-11-06
+> Last updated: 2026-12-14
 
 ## 1. Concept
 
@@ -44,6 +44,7 @@ The app is organised like a phone, not like a tab bar. There is **no global tab 
 | 🔴 **Checkers** *(in 🎮 Games)* | Play · Pieces · How to |
 | 🚢 **Sea Battle** *(in 🎮 Games)* | Play · Fleet · How to |
 | 💪 **Gym** | Train · Stats · Gear · Coach |
+| 🎒 **Test Prep** *(one school test at a time, §27)* | Lesson · Quiz |
 | ✍️ **Essays** | *Ben:* Write · Ideas · Words · Marked — *Diogo:* Desk · Red pen · Topics · Words · Marked |
 | 💡 **Ideas** | Open · Done · New |
 | 🕐 **Clocks** | Clocks *(single page)* |
@@ -2496,6 +2497,41 @@ Four kinds of event, and none of them needs a line of code in the feature being 
 It costs nothing and spends no AI (CLAUDE.md — the OpenRouter key is the app's, not a tool).
 
 Code: `src/lib/usage.ts` (the collector, the writer, the sweep), `src/logic/usageReport.ts` (the arithmetic, shared), `src/screens/UsageScreen.tsx` (the five pages), `instrumentActions` in `src/store/useStore.ts` (one line), `trackView` in `src/App.tsx` (one effect), `scripts/usage-report.mjs` + `scripts/usage-report.entry.ts` (`npm run usage`).
+
+
+## 27. 🎒 Test Prep — one real test, reviewed in under an hour (`/testprep/lesson`, `/testprep/quiz`)
+
+He brings home the list of what a test covers. This app turns that list into **one lesson he can finish in under an hour, then a 20-question quiz**. It is not St. Eugene (§24): nothing is sealed, paced, planned or paid. It lives for one test, and gets hidden at `/admin/apps` (§1e) until the next one.
+
+**First pack: Grade 7 Science — Ecosystems** (Ontario, *Interactions in the Environment*), from his sheet of 2026-12-14: what an ecosystem is, the 8 examples (tropical rainforest, temperate forest, grassland, desert, tundra, rivers and streams, coral reefs, mountains), biotic and abiotic elements, limits and sustainability, carrying capacity, biodiversity and the cycling of matter.
+
+### 27a. The lesson (`/testprep/lesson`) — 16 stops, about 55 minutes
+
+- **One stop on screen at a time** (the ADHD rule: one thing, then the next). The map lists every stop with its own **minutes estimate** and a total "about N min left", computed from the words on the stop and the video's real length — never "a bit of work".
+- **The teaching order is not the sheet's order**: biotic and abiotic come before the eight ecosystems, because every ecosystem is described by its abiotic factors. A 🗺️ **side by side** stop after the eight puts them in one grid (temperature + water), and each card jumps to its stop.
+- **Every stop**: a title, a big real photo, 3–5 short lines (one idea each), more photos, an 🪪 **ID card** on the 8 ecosystems (the same five rows every time — temperature, water, plants, animals, where — so they compare), drawings, one short video, and a ⭐ **Remember for the test** line.
+- **Everything is read aloud** (the §24c engine, the device's own voice). A stop reads itself when it opens (🔊 Auto, on by default, one switch for the lesson and the quiz) and the line being read lights up, so he follows it with his eyes. Every line, caption, ID card, drawing and the Remember line has its own 🔊. Touching the video cuts the voice.
+- **Photos are real**: 42 Wikimedia Commons photos, shrunk to ≤600 px webp at q50 (**1.3 MB for the whole pack**, CLAUDE.md), credited under each one (tap to enlarge). Canadian wherever there was a choice: Algonquin Park, Grasslands National Park, Banff, the Thelon River caribou, Newfoundland cod. They are **not precached** — `vite.config.ts` ignores `/lessons/**` and caches each photo the first time its stop opens (`test-prep-photos`, CacheFirst).
+- **Drawings are code** (`src/components/testprep/TpDiagram.tsx`, no files): living ⇄ non-living, the food chain, a tap-to-flip biotic/abiotic sort (with the dead-leaf and old-bone traps), the four rainforest layers, a mountain's zones with the tree line, the carrying-capacity curve with the reindeer overshoot, the matter cycle and the water cycle.
+- **Videos: 13, 1:46 to 3:52 each, ~34 minutes in all** — National Geographic, the Natural History Museum, Crash Course Kids, MooMooMath, Science with Mr. J — in the locked St. Eugene player (§24g, `free`: no two-minute hold, he chose to be here). Each has a *Listen for* line written from the video's own description, never a claim about something we could not check (§24g, YouTube transcripts are gated).
+- **Done** = he pressed ▶ Next on it. A video counts as **watched** only when it played to the end.
+
+### 27b. The quiz (`/testprep/quiz`) — 20 questions
+
+- **§14b's school brief**: a scene from his world (the Straw Hats, from the album's own stickers — the picture is the crewmate, never the answer, §24b), asking him to **use** the idea rather than recite it, **three options**, and the right answer is **never the longest**.
+- Questions and options are shuffled every attempt; the right answer **never sits in the same slot twice running** (§24ae). Question and options read themselves; an answer is final, and the reason is shown (and read) at once, with the photo of the stop that teaches it.
+- The score screen lists **the stops to study** (one tap opens the stop) and every miss with its answer and reason; 🔁 takes it again. Confetti at 80% and up.
+- **No Berries.** It is school study like St. Eugene; the reward is being ready.
+
+### 27c. What Dad sees
+
+One shared doc, **`app/testPrep`** (not the profile — a pack lives two weeks; a field in AppData lives forever): `progress.<profile>.<pack>` (stops done, videos watched, when) and `attempts[]` (score, misses, time). On Diogo's side both pages open with **👀 Ben so far**: stops done, videos watched to the end, and his last five quiz scores with the topics he missed. Progress is also kept on the device and merged both ways, so a second device carries on where the first stopped.
+
+### 27d. The next test
+
+A new pack is a file — `src/testprep/<name>.ts` (a `TpPack`: stops + 20 questions + photos in `public/lessons/<name>/`, shrunk the same way) — and the `PACK` line in `src/screens/TestPrepScreen.tsx`. Written by hand in the session, never by a script that spends the OpenRouter key (CLAUDE.md). The old pack's photos can be deleted once its test is over.
+
+Code: `src/testprep/` (types, `ecosystems.ts`, `diagramSay.ts`, `cloud.ts`), `src/components/testprep/TpDiagram.tsx`, `src/screens/TestPrepScreen.tsx` (lazy-loaded: only a device that opens it downloads it), `public/lessons/eco/`.
 
 
 > Keep this document in sync with any rule change — it is the canonical spec for the app's game rules.

@@ -42,11 +42,23 @@ export default defineConfig({
         clientsClaim: true,
         // the FCM worker registers itself on its own scope (see src/push.ts) —
         // Workbox must not precache or serve it
-        globIgnores: ['**/firebase-messaging-sw.js'],
+        // §27 — a test pack's photos (~1.3 MB a test) are fetched when a stop
+        // opens and cached then (rule below), not pushed onto every device
+        globIgnores: ['**/firebase-messaging-sw.js', '**/lessons/**'],
         // the plugin default, plus m4a: the duel's One Piece shouts (~110 KB for
         // the set) are part of the game feeling like a game, so they ship offline
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,m4a}'],
         runtimeCaching: [
+          {
+            // 🎒 Test Prep photos (§27): each one costs its bytes once, the
+            // first time its stop opens, and is free on every re-read after.
+            urlPattern: ({ url }) => url.pathname.startsWith('/lessons/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'test-prep-photos',
+              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 60 },
+            },
+          },
           {
             // Gym exercise demos (BUSINESS_REQUIREMENTS §18l). They are content-
             // addressed by exercise id and only ever replaced by re-running the

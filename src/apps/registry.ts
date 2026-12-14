@@ -424,6 +424,20 @@ export const APPS: AppDef[] = [
     ],
   },
   {
+    // 🎒 Test Prep (§27): one real school test, reviewed in under an hour —
+    // a lesson of short stops (real photos, every line read aloud, short
+    // videos) and a 20-question quiz. Its own app, not a St. Eugene tab: it
+    // lives for one test, then gets hidden at /admin/apps until the next one.
+    id: 'testprep',
+    name: 'Test Prep',
+    icon: '🎒',
+    tint: ['#af6528', '#2e63a4'],
+    tabs: [
+      { id: 'lesson', label: 'Lesson', icon: '📖' },
+      { id: 'quiz', label: 'Quiz', icon: '✅' },
+    ],
+  },
+  {
     id: 'gym',
     hidden: true, // §1e — nobody opened it in the first usage week
     name: 'Gym',
