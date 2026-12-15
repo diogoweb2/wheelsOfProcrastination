@@ -37,6 +37,18 @@ export function TpDiagram({
       return <Cycle />
     case 'water':
       return <Water />
+    case 'pyramid':
+      return <Pyramid />
+    case 'strips':
+      return <Strips />
+    case 'deal':
+      return <Deal />
+    case 'duties':
+      return <Duties />
+    case 'chart':
+      return <Chart />
+    case 'venn':
+      return <Venn />
   }
 }
 
@@ -334,3 +346,253 @@ function Water() {
     </svg>
   )
 }
+
+// --- History: New France (§27) ------------------------------------------------------
+
+const PYRAMID: [string, string, string][] = [
+  ['👑', 'The King of France', 'owns ALL the land'],
+  ['🎩', 'Seigneurs', 'get big seigneuries from the king'],
+  ['🧑‍🌾', 'Habitants', 'rent long strips and farm them'],
+]
+
+function Pyramid() {
+  return (
+    <div className="tp-pyr">
+      {PYRAMID.map(([emoji, name, line], i) => (
+        <div key={name} className="tp-pyr__step" style={{ animationDelay: `${i * 220}ms` }}>
+          {i > 0 && (
+            <div className="tp-pyr__gives" aria-hidden>
+              ↓ gives land to
+            </div>
+          )}
+          <div className={`tp-pyr__tier tp-pyr__tier--${i}`}>
+            <span className="tp-pyr__emoji">{emoji}</span>
+            <span>
+              <b>{name}</b>
+              <small>{line}</small>
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Strips() {
+  // A seigneury from above: nine strips off the river, the forest behind.
+  const W = 40
+  const xs = Array.from({ length: 9 }, (_, i) => i * W)
+  const mine = 1 // the strip that gets the gold outline
+  return (
+    <svg className="tp-svg" viewBox="0 0 360 250" role="img" aria-label="Long, thin strips of farmland running from the river back to the forest">
+      {xs.map((x, i) => (
+        <rect
+          key={x}
+          className="tp-strips__strip"
+          x={x}
+          y={34}
+          width={W}
+          height={172}
+          fill={i % 2 ? '#8fbf57' : '#a9cf6a'}
+          stroke="#5d7f35"
+          strokeWidth="1"
+          style={{ animationDelay: `${i * 90}ms` }}
+        />
+      ))}
+      <path d="M0 0 H360 V46 Q 330 58 300 46 T 240 48 T 180 44 T 120 50 T 60 46 T 0 48 Z" fill="#24502f" />
+      {[30, 75, 120, 165, 210, 255, 300, 340].map((x, i) => (
+        <path key={x} d={`M${x - 9} ${44 + (i % 2) * 4} L${x} ${26 + (i % 3) * 3} L${x + 9} ${44 + (i % 2) * 4} Z`} fill="#3f7a46" />
+      ))}
+      <rect x="0" y="204" width="360" height="46" fill="#2e63a4" />
+      <path d="M10 216 q10 -5 20 0 t20 0 M120 238 q10 -5 20 0 t20 0 M250 214 q10 -5 20 0 t20 0" stroke="#9adcff" strokeWidth="1.5" fill="none" />
+      <path d="M286 224 Q 302 233 318 224 Z" fill="#8b5a2b" />
+      {xs.map((x, i) =>
+        i === 4 ? (
+          // the seigneur's manor: the biggest house
+          <g key={`h${x}`}>
+            <rect x={x + 6} y={176} width="28" height="16" fill="#f3e6cc" />
+            <path d={`M${x + 3} 176 L${x + 20} 165 L${x + 37} 176 Z`} fill="#5b2a1f" />
+          </g>
+        ) : i === 5 ? (
+          // the mill
+          <g key={`h${x}`}>
+            <rect x={x + 15} y={174} width="10" height="18" fill="#cfc6b4" />
+            <path d={`M${x + 8} 166 L${x + 32} 182 M${x + 32} 166 L${x + 8} 182`} stroke="#5b4a3a" strokeWidth="2.5" />
+          </g>
+        ) : i === 6 ? (
+          // the church
+          <g key={`h${x}`}>
+            <rect x={x + 12} y={178} width="16" height="14" fill="#f3e6cc" />
+            <path d={`M${x + 10} 178 L${x + 20} 168 L${x + 30} 178 Z`} fill="#6b6f78" />
+            <path d={`M${x + 20} 160 V168 M${x + 16} 163 H${x + 24}`} stroke="#ffce00" strokeWidth="2" />
+          </g>
+        ) : (
+          <g key={`h${x}`}>
+            <rect x={x + 13} y={182} width="14" height="10" fill="#f3e6cc" />
+            <path d={`M${x + 11} 182 L${x + 20} 174 L${x + 29} 182 Z`} fill="#8b3a2b" />
+          </g>
+        ),
+      )}
+      <rect x={xs[mine] + 1.5} y={36} width={W - 3} height={168} fill="none" stroke="#ffce00" strokeWidth="3" strokeDasharray="7 5" />
+      <text className="tp-svg__label tp-svg__label--gold" x={xs[mine] + 24} y={114} textAnchor="middle" transform={`rotate(-90 ${xs[mine] + 24} 114)`}>
+        a habitant's strip
+      </text>
+      <text className="tp-svg__label" x="180" y="20" textAnchor="middle">
+        ↑ uncleared forest ↑
+      </text>
+      <text className="tp-svg__label" x={xs[4] + 20} y="160" textAnchor="middle">
+        manor
+      </text>
+      <text className="tp-svg__label" x={xs[5] + 20} y="160" textAnchor="middle">
+        mill
+      </text>
+      <text className="tp-svg__label" x={xs[6] + 20} y="155" textAnchor="middle">
+        church
+      </text>
+      <text className="tp-svg__label" x="170" y="231" textAnchor="middle">
+        St. Lawrence River: water + a road
+      </text>
+    </svg>
+  )
+}
+
+function Deal() {
+  return (
+    <div className="tp-deal">
+      <div className="tp-deal__who">
+        🎩 <b>The seigneur</b>
+      </div>
+      <div className="tp-deal__flows">
+        <div className="tp-deal__flow tp-deal__flow--gives">
+          <span className="tp-deal__arrow">↓ gives</span>
+          <ul>
+            <li>a strip of land</li>
+            <li>a flour mill for their grain</li>
+            <li>a church</li>
+            <li>settles their disputes</li>
+          </ul>
+        </div>
+        <div className="tp-deal__flow tp-deal__flow--owes">
+          <span className="tp-deal__arrow">↑ owe</span>
+          <ul>
+            <li>taxes (rent)</li>
+            <li>unpaid labour, a few days a year</li>
+            <li>part of their harvest</li>
+          </ul>
+        </div>
+      </div>
+      <div className="tp-deal__who">
+        🧑‍🌾 <b>The habitants</b>
+      </div>
+    </div>
+  )
+}
+
+const DUTIES: { emoji: string; name: string; seigneur: boolean }[] = [
+  { emoji: '⛪', name: 'Build a church', seigneur: true },
+  { emoji: '💰', name: 'Pay taxes', seigneur: false },
+  { emoji: '🌾', name: 'Build a flour mill', seigneur: true },
+  { emoji: '🧺', name: 'Give part of the harvest', seigneur: false },
+  { emoji: '⚖️', name: 'Settle disputes', seigneur: true },
+  { emoji: '🪓', name: 'Unpaid labour', seigneur: false },
+  { emoji: '🏡', name: 'Live in the manor', seigneur: true },
+  { emoji: '🌲', name: 'Clear the forest', seigneur: false },
+]
+
+function Duties() {
+  const [open, setOpen] = useState<Set<number>>(new Set())
+  return (
+    <div className="tp-sort">
+      <p className="tp-sort__ask">Guess first, then tap: the seigneur or the habitants?</p>
+      <div className="tp-sort__grid">
+        {DUTIES.map((d, i) => {
+          const shown = open.has(i)
+          return (
+            <button
+              key={d.name}
+              className={`tp-sort__card${shown ? (d.seigneur ? ' is-seigneur' : ' is-habitant') : ''}`}
+              onClick={() => {
+                sfx.click()
+                setOpen((o) => new Set(o).add(i))
+                speak(`${d.name}: ${d.seigneur ? 'the seigneur' : 'the habitants'}.`)
+              }}
+            >
+              <span className="tp-sort__emoji">{d.emoji}</span>
+              <span className="tp-sort__name">{d.name}</span>
+              <span className="tp-sort__verdict">{shown ? (d.seigneur ? '🎩 Seigneur' : '🧑‍🌾 Habitants') : '?'}</span>
+            </button>
+          )
+        })}
+      </div>
+      <p className="muted tp-sort__count">
+        {open.size === DUTIES.length ? '✅ All 8 sorted!' : `${open.size} of ${DUTIES.length} flipped`}
+      </p>
+    </div>
+  )
+}
+
+const CHART: [string, string, string, string][] = [
+  ['👫', 'Gender roles', 'Whole family worked the fields. Men cleared land, built homes, hunted, fished. Women did the chores.', 'Men and women shared child care. Men cleared land, hunted, fought. Women grew the crops and made clothing.'],
+  ['🏠', 'Shelter', 'Log houses on a seigneury', 'A village of longhouses'],
+  ['🍞', 'Food', 'Bread', 'Corn, beans and squash'],
+  ['📚', 'Education', 'Priests and nuns, in schools', 'Elders, parents and grandparents: traditions and history'],
+  ['🙏', 'Beliefs', 'Roman Catholic; the Church was important', 'The Great Spirit, Creator of everything'],
+]
+
+function Chart() {
+  return (
+    <div className="tp-chart">
+      <div className="tp-chart__head">
+        <span />
+        <b>Habitants</b>
+        <b>Haudenosaunee</b>
+      </div>
+      {CHART.map(([icon, topic, hab, hau], i) => (
+        <button
+          key={topic}
+          className="tp-chart__row"
+          style={{ animationDelay: `${i * 120}ms` }}
+          onClick={() => {
+            sfx.click()
+            speak(`${topic}. Habitants: ${hab}. Haudenosaunee: ${hau}.`)
+          }}
+        >
+          <span className="tp-chart__topic">
+            <span aria-hidden>{icon}</span>
+            {topic}
+          </span>
+          <span className="tp-chart__cell tp-chart__cell--hab">{hab}</span>
+          <span className="tp-chart__cell tp-chart__cell--hau">{hau}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function Venn() {
+  const only = (x: number, words: string[], y0: number) =>
+    words.map((w, i) => (
+      <text key={w} className="tp-svg__label" x={x} y={y0 + i * 24} textAnchor="middle">
+        {w}
+      </text>
+    ))
+  return (
+    <svg className="tp-svg" viewBox="0 0 400 270" role="img" aria-label="What only the habitants did, what only the Haudenosaunee did, and what both did">
+      <circle className="tp-venn__circle" cx="140" cy="145" r="120" fill="#af6528" fillOpacity="0.45" stroke="#d98a45" strokeWidth="2" />
+      <circle className="tp-venn__circle tp-venn__circle--late" cx="260" cy="145" r="120" fill="#2e63a4" fillOpacity="0.45" stroke="#5b9be0" strokeWidth="2" />
+      <text className="tp-svg__label tp-svg__label--gold" x="78" y="16" textAnchor="middle">
+        Only habitants
+      </text>
+      <text className="tp-svg__label tp-svg__label--blue" x="322" y="16" textAnchor="middle">
+        Only Haudenosaunee
+      </text>
+      <text className="tp-svg__label tp-svg__label--gold" x="200" y="52" textAnchor="middle">
+        BOTH
+      </text>
+      {only(80, ['bread', 'log houses', 'priests & nuns', 'Catholic', 'women: chores'], 98)}
+      {only(200, ['farmed', 'men hunted', 'men cleared land', 'wooden homes', 'taught their kids', 'strong beliefs'], 82)}
+      {only(320, ['corn, beans, squash', 'longhouses', 'Elders taught', 'Great Spirit', 'women: crops'], 98)}
+    </svg>
+  )
+}
+

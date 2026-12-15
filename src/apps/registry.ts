@@ -432,9 +432,12 @@ export const APPS: AppDef[] = [
     name: 'Test Prep',
     icon: '🎒',
     tint: ['#af6528', '#2e63a4'],
+    // One lesson tab and one quiz tab per test, newest test first (§27).
     tabs: [
-      { id: 'lesson', label: 'Lesson', icon: '📖' },
-      { id: 'quiz', label: 'Quiz', icon: '✅' },
+      { id: 'history', label: 'History', icon: '🏰' },
+      { id: 'history-quiz', label: 'Hist quiz', icon: '✅' },
+      { id: 'science', label: 'Science', icon: '🌿' },
+      { id: 'science-quiz', label: 'Sci quiz', icon: '🧪' },
     ],
   },
   {

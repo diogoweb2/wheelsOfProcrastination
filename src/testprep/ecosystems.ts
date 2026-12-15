@@ -20,6 +20,7 @@ const P = (file: string, caption: string, credit: string): TpPhoto => ({
 
 export const ECOSYSTEMS: TpPack = {
   id: 'eco',
+  tab: 'science',
   title: 'Ecosystems',
   subject: 'Science · Grade 7',
   emoji: '🌍',
@@ -682,17 +683,4 @@ export const ECOSYSTEMS: TpPack = {
       why: 'Matter cycles: the same water and carbon are used over and over. Energy flows one way: in from the sun, along the food chain, and out as heat.',
     },
   ],
-}
-
-/** The crew in the quiz's scenes, from the album's own art (`public/stickers/`). */
-export const CREW: Record<string, { name: string; img: string }> = {
-  luffy: { name: 'Luffy', img: '/stickers/one-piece-monkey-d-luffy-512x512.webp' },
-  zoro: { name: 'Zoro', img: '/stickers/roronoa-zoro.webp' },
-  nami: { name: 'Nami', img: '/stickers/nami-onigashima-official-by-monkeyoflife-dje6rrx.webp' },
-  usopp: { name: 'Usopp', img: '/stickers/usopp-one-piece-usopp-wallpaper-png-clipart.webp' },
-  robin: { name: 'Robin', img: '/stickers/robin-render.webp' },
-  franky: { name: 'Franky', img: '/stickers/franky-2-years-later.webp' },
-  chopper: { name: 'Chopper', img: '/stickers/tony-tony-chopper-brown-animal-character-wallpap.webp' },
-  brook: { name: 'Brook', img: '/stickers/brook.webp' },
-  jinbe: { name: 'Jinbe', img: '/stickers/jinbe.webp' },
 }

@@ -11,6 +11,8 @@ export interface TpPhoto {
   caption: string
   /** Who took it and the licence — they are Wikimedia Commons photos. */
   credit: string
+  /** A tall picture (a portrait, a drawing): shown whole, never cropped. */
+  whole?: boolean
 }
 
 /** A short YouTube video, played in the locked St. Eugene player (§24g). */
@@ -34,6 +36,12 @@ export type TpDiagramId =
   | 'capacity' // the S-curve and the overshoot
   | 'cycle' // matter going round
   | 'water' // the water cycle
+  | 'pyramid' // king → seigneurs → habitants
+  | 'strips' // a seigneury from above: long strips off the river
+  | 'deal' // what the seigneur gives, what the habitant owes
+  | 'duties' // tap: the seigneur's job or the habitant's?
+  | 'chart' // the habitants and the Haudenosaunee, row by row
+  | 'venn' // what they shared, what only one of them did
 
 /** One ecosystem's ID card: the same five rows every time, so they compare. */
 export interface TpFacts {
@@ -43,6 +51,12 @@ export interface TpFacts {
   plants: string
   animals: string
   where: string
+}
+
+/** Two ways of life side by side, one topic at a time (a comparison chart row). */
+export interface TpVersus {
+  left: { name: string; items: string[] }
+  right: { name: string; items: string[] }
 }
 
 export interface TpStop {
@@ -56,6 +70,7 @@ export interface TpStop {
   /** Short lines, one idea each. Every one has its own 🔊. */
   lines: string[]
   facts?: TpFacts
+  vs?: TpVersus
   diagrams?: TpDiagramId[]
   video?: TpVideo
   /** The one sentence to walk into the test with. */
@@ -75,7 +90,10 @@ export interface TpQuestion {
 }
 
 export interface TpPack {
+  /** Storage key (progress, attempts). Never renamed once he has used it. */
   id: string
+  /** Its pages: /testprep/<tab> (the lesson) and /testprep/<tab>-quiz. */
+  tab: string
   title: string
   subject: string
   emoji: string

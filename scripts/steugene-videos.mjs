@@ -34,8 +34,8 @@ for (const chunk of html.split('"videoRenderer":{"videoId":"').slice(1)) {
   if (!/^[\w-]{11}$/.test(id)) continue
   if (seen.has(id)) continue
   seen.add(id)
-  const title = blob.match(/"title":\{"runs":\[\{"text":"([^"]+)"/)?.[1]
-  const by = blob.match(/"(?:ownerText|longBylineText)":\{"runs":\[\{"text":"([^"]+)"/)?.[1]
+  const title = blob.match(/"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)+)"/)?.[1]
+  const by = blob.match(/"(?:ownerText|longBylineText)":\{"runs":\[\{"text":"((?:[^"\\]|\\.)+)"/)?.[1]
   const length = blob.match(/"lengthText":\{[\s\S]{0,200}?"simpleText":"([\d:]+)"/)?.[1]
   if (!title || !length) continue // a live stream or a Short — neither is a lesson
   found.push({ id, title: JSON.parse(`"${title}"`), by: by ? JSON.parse(`"${by}"`) : '?', length })

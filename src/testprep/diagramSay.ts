@@ -21,4 +21,13 @@ export const DIAGRAM_SAY: Record<TpDiagramId, string> = {
     'Producers are eaten by consumers. When living things die, decomposers break them down into nutrients in the soil, and producers use those nutrients to grow again. Round and round.',
   water:
     'The sun heats water and it evaporates. Up high it cools into clouds: that is condensation. It falls as rain or snow: precipitation. Then it flows back to lakes and oceans: collection. And it starts again.',
+  pyramid:
+    'At the top, the King of France owns all the land. He gives big pieces, called seigneuries, to the seigneurs. The seigneurs divide them into strips for the habitants, who farm them.',
+  strips:
+    "Seen from above, a seigneury is a row of long, thin strips. Every strip touches the river at the front, for water and travel, and runs back to the uncleared forest. The houses sit near the river, with the seigneur's manor, the mill and the church.",
+  deal: 'The seigneur gives the habitants a strip of land, a flour mill for their grain and a church, and he settles their disputes. The habitants owe him taxes, unpaid labour a few days a year, and part of their harvest.',
+  duties: "Tap each card, but guess first: is it the seigneur's job, or the habitants'?",
+  chart:
+    'The chart, row by row. Gender roles: habitant families all worked the fields; Haudenosaunee women grew the crops. Shelter: log houses, or a village of longhouses. Food: bread, or corn, beans and squash. Education: priests and nuns, or Elders, parents and grandparents. Beliefs: Roman Catholic, or the Great Spirit. Tap a row to hear it again.',
+  venn: 'Only the habitants: bread, log houses, priests and nuns, the Catholic Church, and women doing the household chores. Only the Haudenosaunee: corn, beans and squash, longhouses, Elders teaching, the Great Spirit, and women growing the crops. Both: they farmed, the men hunted and cleared land, they built wooden homes, taught their children, and had strong beliefs.',
 }

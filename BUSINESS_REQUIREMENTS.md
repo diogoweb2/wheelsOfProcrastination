@@ -1,7 +1,7 @@
 # Wheels of Procrastination — Business Requirements
 
 > Living document. Update this file whenever a rule changes. The code should always match this doc.
-> Last updated: 2026-12-14
+> Last updated: 2026-12-15
 
 ## 1. Concept
 
@@ -44,7 +44,7 @@ The app is organised like a phone, not like a tab bar. There is **no global tab 
 | 🔴 **Checkers** *(in 🎮 Games)* | Play · Pieces · How to |
 | 🚢 **Sea Battle** *(in 🎮 Games)* | Play · Fleet · How to |
 | 💪 **Gym** | Train · Stats · Gear · Coach |
-| 🎒 **Test Prep** *(one school test at a time, §27)* | Lesson · Quiz |
+| 🎒 **Test Prep** *(one page pair per school test, §27)* | History · Hist quiz · Science · Sci quiz |
 | ✍️ **Essays** | *Ben:* Write · Ideas · Words · Marked — *Diogo:* Desk · Red pen · Topics · Words · Marked |
 | 💡 **Ideas** | Open · Done · New |
 | 🕐 **Clocks** | Clocks *(single page)* |
@@ -2499,13 +2499,26 @@ It costs nothing and spends no AI (CLAUDE.md — the OpenRouter key is the app's
 Code: `src/lib/usage.ts` (the collector, the writer, the sweep), `src/logic/usageReport.ts` (the arithmetic, shared), `src/screens/UsageScreen.tsx` (the five pages), `instrumentActions` in `src/store/useStore.ts` (one line), `trackView` in `src/App.tsx` (one effect), `scripts/usage-report.mjs` + `scripts/usage-report.entry.ts` (`npm run usage`).
 
 
-## 27. 🎒 Test Prep — one real test, reviewed in under an hour (`/testprep/lesson`, `/testprep/quiz`)
+## 27. 🎒 Test Prep — one real test, reviewed in under an hour (`/testprep/<test>`, `/testprep/<test>-quiz`)
 
-He brings home the list of what a test covers. This app turns that list into **one lesson he can finish in under an hour, then a 20-question quiz**. It is not St. Eugene (§24): nothing is sealed, paced, planned or paid. It lives for one test, and gets hidden at `/admin/apps` (§1e) until the next one.
+He brings home the list of what a test covers. This app turns that list into **one lesson he can finish in under an hour, then a 20-question quiz**. It is not St. Eugene (§24): nothing is sealed, paced, planned or paid. Each test is a **pack** with **two pages of its own**: the lesson at `/testprep/<test>` and the quiz at `/testprep/<test>-quiz` (§1c — two tests never share a URL). The newest test is the first tab, and `/testprep` opens on it. A finished test's two tabs get hidden at `/admin/apps` (§1e).
+
+| Test | Lesson | Quiz | Pack |
+|---|---|---|---|
+| 🏰 History — Daily Life in Early Canada (test 2026-12-16) | `/testprep/history` | `/testprep/history-quiz` | `nf` · `src/testprep/newfrance.ts` |
+| 🌿 Science — Ecosystems | `/testprep/science` | `/testprep/science-quiz` | `eco` · `src/testprep/ecosystems.ts` |
+
+The pack id (`nf`, `eco`) is the storage key for his progress and his quiz attempts; the tab is only the address. (Until 2026-12-15 the science pages were `/testprep/lesson` and `/testprep/quiz`; an old link now lands on the first tab.)
 
 **First pack: Grade 7 Science — Ecosystems** (Ontario, *Interactions in the Environment*), from his sheet of 2026-12-14: what an ecosystem is, the 8 examples (tropical rainforest, temperate forest, grassland, desert, tundra, rivers and streams, coral reefs, mountains), biotic and abiotic elements, limits and sustainability, carrying capacity, biodiversity and the cycling of matter.
 
-### 27a. The lesson (`/testprep/lesson`) — 16 stops, about 55 minutes
+**Second pack: Grade 7 History — Daily Life in Early Canada, 1713–1800** (Ontario, *New France and British North America*), from his two worksheet pages of 2026-12-15 (*Complete Canadian Curriculum*, pp. 234–235), test the next day. **13 stops, about 28 minutes**:
+- *The seigneurial system* — New France; who owned the land (king, then seigneurs, then habitants); why the strips were long, thin and on the river; the seigneur's jobs (church, flour mill for the grain, settling disputes); the habitants' duties (taxes, unpaid labour, part of the harvest); a tap-to-flip sort of the six worksheet words.
+- *Habitants and Haudenosaunee* — who the Haudenosaunee are, then the sheet's chart one row per stop (gender roles, shelter, food, education, beliefs), each with a **side-by-side box** (`vs` in the pack: the two columns of that chart row, read aloud as one), then **Same and different**: the full chart, a Venn diagram, and the two sentence starters for the written answer ("Both the habitants and the Haudenosaunee…" / "The habitants…, but the Haudenosaunee…").
+- The Haudenosaunee are a living people (Six Nations of the Grand River is in Ontario): no costume clichés, and in the quiz no crewmate *plays* one — the Straw Hats visit and watch.
+- 25 Wikimedia Commons pictures, 482 KB (a 1709 map of the strips, Krieghoff's habitant paintings, a Seneca bark longhouse, the Hiawatha Belt); portraits and drawings are shown whole (`whole`), never cropped. 5 videos, 1:10 to 4:35, 12 minutes in all (Super Simple Sheets ×2, Fenimore Art Museum, New York State Museum, Wisconsin DPI).
+
+### 27a. The lesson (`/testprep/<test>`) — the science pack: 16 stops, about 55 minutes
 
 - **One stop on screen at a time** (the ADHD rule: one thing, then the next). The map lists every stop with its own **minutes estimate** and a total "about N min left", computed from the words on the stop and the video's real length — never "a bit of work".
 - **The teaching order is not the sheet's order**: biotic and abiotic come before the eight ecosystems, because every ecosystem is described by its abiotic factors. A 🗺️ **side by side** stop after the eight puts them in one grid (temperature + water), and each card jumps to its stop.
@@ -2516,7 +2529,7 @@ He brings home the list of what a test covers. This app turns that list into **o
 - **Videos: 13, 1:46 to 3:52 each, ~34 minutes in all** — National Geographic, the Natural History Museum, Crash Course Kids, MooMooMath, Science with Mr. J — in the locked St. Eugene player (§24g, `free`: no two-minute hold, he chose to be here). Each has a *Listen for* line written from the video's own description, never a claim about something we could not check (§24g, YouTube transcripts are gated).
 - **Done** = he pressed ▶ Next on it. A video counts as **watched** only when it played to the end.
 
-### 27b. The quiz (`/testprep/quiz`) — 20 questions
+### 27b. The quiz (`/testprep/<test>-quiz`) — 20 questions
 
 - **§14b's school brief**: a scene from his world (the Straw Hats, from the album's own stickers — the picture is the crewmate, never the answer, §24b), asking him to **use** the idea rather than recite it, **three options**, and the right answer is **never the longest**.
 - Questions and options are shuffled every attempt; the right answer **never sits in the same slot twice running** (§24ae). Question and options read themselves; an answer is final, and the reason is shown (and read) at once, with the photo of the stop that teaches it.
@@ -2529,9 +2542,9 @@ One shared doc, **`app/testPrep`** (not the profile — a pack lives two weeks; 
 
 ### 27d. The next test
 
-A new pack is a file — `src/testprep/<name>.ts` (a `TpPack`: stops + 20 questions + photos in `public/lessons/<name>/`, shrunk the same way) — and the `PACK` line in `src/screens/TestPrepScreen.tsx`. Written by hand in the session, never by a script that spends the OpenRouter key (CLAUDE.md). The old pack's photos can be deleted once its test is over.
+A new pack is a file — `src/testprep/<name>.ts` (a `TpPack` with its `tab`: stops + 20 questions + photos in `public/lessons/<id>/`, shrunk the same way) — one line at the front of `PACKS` in `src/screens/TestPrepScreen.tsx`, and its two tabs (`<tab>`, `<tab>-quiz`) at the front of the Test Prep entry in `registry.ts`. Written by hand in the session, never by a script that spends the OpenRouter key (CLAUDE.md). The old pack's photos can be deleted once its test is over.
 
-Code: `src/testprep/` (types, `ecosystems.ts`, `diagramSay.ts`, `cloud.ts`), `src/components/testprep/TpDiagram.tsx`, `src/screens/TestPrepScreen.tsx` (lazy-loaded: only a device that opens it downloads it), `public/lessons/eco/`.
+Code: `src/testprep/` (types, `ecosystems.ts`, `newfrance.ts`, `crew.ts`, `diagramSay.ts`, `cloud.ts`), `src/components/testprep/TpDiagram.tsx`, `src/screens/TestPrepScreen.tsx` (lazy-loaded: only a device that opens it downloads it), `public/lessons/eco/`, `public/lessons/nf/`.
 
 
 > Keep this document in sync with any rule change — it is the canonical spec for the app's game rules.

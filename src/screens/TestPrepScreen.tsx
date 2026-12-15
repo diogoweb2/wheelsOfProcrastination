@@ -1,12 +1,12 @@
 // 🎒 Test Prep (§27) — one real test, reviewed in under an hour, then quizzed.
 //
-// Two pages, two URLs: /testprep/lesson (the walk) and /testprep/quiz (the
-// 20 questions). It is not St. Eugene (§24): nothing here is sealed, paced or
+// Two pages per test, each its own URL: /testprep/<tab> (the walk) and
+// /testprep/<tab>-quiz (the 20 questions) — /testprep/history, /testprep/science. It is not St. Eugene (§24): nothing here is sealed, paced or
 // planned. It is a single pass over a single test's topics, shaped for him —
 // one stop on screen at a time, every line read aloud, a real photo on every
 // stop, a short video on most, and a time estimate that says exactly how long
 // is left.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import confetti from 'canvas-confetti'
 import { useStore } from '../store/useStore'
 import { KID_ID, PARENT_ID } from '../store/storage'
@@ -16,7 +16,9 @@ import { track } from '../lib/usage'
 import { SeVideoBlock } from '../components/steugene/SeVideoBlock'
 import { TpDiagram } from '../components/testprep/TpDiagram'
 import { DIAGRAM_SAY } from '../testprep/diagramSay'
-import { CREW, ECOSYSTEMS } from '../testprep/ecosystems'
+import { CREW } from '../testprep/crew'
+import { ECOSYSTEMS } from '../testprep/ecosystems'
+import { NEW_FRANCE } from '../testprep/newfrance'
 import {
   logTpAttempt,
   saveTpProgress,
@@ -27,8 +29,14 @@ import {
 } from '../testprep/cloud'
 import type { TpPack, TpPhoto, TpQuestion, TpStop } from '../testprep/types'
 
-/** The test being studied right now. The next one is a new file and this line. */
-const PACK: TpPack = ECOSYSTEMS
+/**
+ * Every test, newest first: /testprep opens on the first. The next test is a
+ * new pack file, a line here, and its two tabs in registry.ts.
+ */
+const PACKS: TpPack[] = [NEW_FRANCE, ECOSYSTEMS]
+/** The test on screen, for every part of the page below the tabs. */
+const PackCtx = createContext<TpPack>(PACKS[0])
+const usePack = () => useContext(PackCtx)
 /** A touch slower than talking speed: he is listening AND looking. */
 const RATE = 0.95
 
@@ -36,7 +44,8 @@ const RATE = 0.95
 
 /** Words he hears on a stop, at ~2.3 words a second, plus looking at the pictures. */
 function stopSeconds(s: TpStop): number {
-  const words = [s.title, ...s.lines, ...(s.facts ? Object.values(s.facts) : []), s.remember]
+  const vs = s.vs ? [...s.vs.left.items, ...s.vs.right.items] : []
+  const words = [s.title, ...s.lines, ...(s.facts ? Object.values(s.facts) : []), ...vs, s.remember]
     .join(' ')
     .split(/\s+/).length
   return words / 2.3 + 15 + (s.diagrams?.length ?? 0) * 20 + (s.video?.seconds ?? 0)
@@ -68,8 +77,8 @@ const union = (a: string[], b: string[]) => [...new Set([...a, ...b])]
  * device (instant) and mirrored to `app/testPrep` (so Dad can see it, and so a
  * second device picks up where the first left off).
  */
-function useProgress(profileId: string) {
-  const key = `tp.${profileId}.${PACK.id}.progress`
+function useProgress(profileId: string, packId: string) {
+  const key = `tp.${profileId}.${packId}.progress`
   const [p, setP] = useState<TpProgress>(() => readJson(key, { done: [], watched: [] }))
   const merged = useRef(false)
 
@@ -79,10 +88,10 @@ function useProgress(profileId: string) {
     return subscribeTestPrep((d) => {
       if (merged.current) return
       merged.current = true
-      const cloud = d.progress?.[profileId]?.[PACK.id]
+      const cloud = d.progress?.[profileId]?.[packId]
       if (cloud) setP((mine) => ({ done: union(mine.done, cloud.done ?? []), watched: union(mine.watched, cloud.watched ?? []) }))
     })
-  }, [profileId])
+  }, [profileId, packId])
 
   // Push every change, a beat later so a burst of taps is one write.
   const first = useRef(true)
@@ -92,9 +101,9 @@ function useProgress(profileId: string) {
       first.current = false
       return
     }
-    const t = setTimeout(() => void saveTpProgress(profileId, PACK.id, p).catch(() => {}), 1200)
+    const t = setTimeout(() => void saveTpProgress(profileId, packId, p).catch(() => {}), 1200)
     return () => clearTimeout(t)
-  }, [key, p, profileId])
+  }, [key, p, profileId, packId])
 
   const markDone = useCallback((id: string) => setP((x) => (x.done.includes(id) ? x : { ...x, done: [...x.done, id] })), [])
   const markWatched = useCallback(
@@ -176,27 +185,38 @@ const AUTO_KEY = 'tp.autoread'
 // --- the screen -----------------------------------------------------------------
 
 export function TestPrepScreen({ tab, setTab }: { tab: string; setTab: (t: string) => void }) {
+  const pack = PACKS.find((p) => tab === p.tab || tab === `${p.tab}-quiz`) ?? PACKS[0]
+  // Keyed by the test: switching tests starts that test's page fresh.
+  return (
+    <PackCtx.Provider value={pack}>
+      <PackScreen key={pack.id} quiz={tab === `${pack.tab}-quiz`} setTab={setTab} />
+    </PackCtx.Provider>
+  )
+}
+
+function PackScreen({ quiz, setTab }: { quiz: boolean; setTab: (t: string) => void }) {
+  const PACK = usePack()
   const { activeProfileId } = useStore()
   const me = activeProfileId ?? 'anon'
   const admin = me === PARENT_ID
-  const { progress, markDone, markWatched } = useProgress(me)
+  const { progress, markDone, markWatched } = useProgress(me, PACK.id)
   // Which stop is open: null is the map. Kept here, above both tabs, so a
   // missed quiz question can send him straight to the stop that teaches it.
   const [at, setAt] = useState<number | null>(() => readJson(`tp.${me}.${PACK.id}.at`, null as number | null))
-  useEffect(() => writeJson(`tp.${me}.${PACK.id}.at`, at), [me, at])
+  useEffect(() => writeJson(`tp.${me}.${PACK.id}.at`, at), [me, PACK.id, at])
 
   const study = (stopId: string) => {
     const i = PACK.stops.findIndex((s) => s.id === stopId)
     setAt(i >= 0 ? i : null)
-    setTab('lesson')
+    setTab(PACK.tab)
   }
 
   return (
     <div className="screen tp">
-      {tab === 'quiz' ? (
-        <Quiz me={me} admin={admin} progress={progress} onStudy={study} onLesson={() => setTab('lesson')} />
+      {quiz ? (
+        <Quiz me={me} admin={admin} progress={progress} onStudy={study} onLesson={() => setTab(PACK.tab)} />
       ) : at === null || !PACK.stops[at] ? (
-        <LessonMap admin={admin} progress={progress} onOpen={setAt} onQuiz={() => setTab('quiz')} />
+        <LessonMap admin={admin} progress={progress} onOpen={setAt} onQuiz={() => setTab(`${PACK.tab}-quiz`)} />
       ) : (
         <StopView
           key={PACK.stops[at].id}
@@ -214,7 +234,7 @@ export function TestPrepScreen({ tab, setTab }: { tab: string; setTab: (t: strin
             if (at + 1 < PACK.stops.length) setAt(at + 1)
             else {
               setAt(null)
-              setTab('quiz')
+              setTab(`${PACK.tab}-quiz`)
             }
           }}
         />
@@ -236,6 +256,7 @@ function LessonMap({
   onOpen: (i: number) => void
   onQuiz: () => void
 }) {
+  const PACK = usePack()
   const done = new Set(progress.done)
   const total = PACK.stops.reduce((n, s) => n + stopSeconds(s), 0)
   const left = PACK.stops.filter((s) => !done.has(s.id)).reduce((n, s) => n + stopSeconds(s), 0)
@@ -339,6 +360,7 @@ function StopView({
   onGo: (i: number) => void
   onNext: () => void
 }) {
+  const PACK = usePack()
   const stop = PACK.stops[index]
   const last = index === PACK.stops.length - 1
   const reader = useReader()
@@ -353,13 +375,18 @@ function StopView({
       const f = stop.facts
       out.push(`Temperature: ${f.temp}. Water: ${f.water}. Plants: ${f.plants}. Animals: ${f.animals}. Where: ${f.where}.`)
     }
+    if (stop.vs) {
+      const { left, right } = stop.vs
+      out.push(`${left.name}: ${left.items.join('. ')}. ${right.name}: ${right.items.join('. ')}.`)
+    }
     for (const d of stop.diagrams ?? []) out.push(DIAGRAM_SAY[d])
     if (stop.video) out.push(`Video. Listen for this: ${stop.video.watchFor}`)
     out.push(`Remember: ${stop.remember}`)
     return out
   }, [stop])
   const factsAt = 1 + stop.lines.length
-  const diagramsAt = factsAt + (stop.facts ? 1 : 0)
+  const vsAt = factsAt + (stop.facts ? 1 : 0)
+  const diagramsAt = vsAt + (stop.vs ? 1 : 0)
   const videoAt = diagramsAt + (stop.diagrams?.length ?? 0)
   const rememberAt = items.length - 1
 
@@ -430,7 +457,7 @@ function StopView({
       </div>
 
       {hero && (
-        <figure className="tp-photo tp-photo--hero" onClick={() => setZoom(hero)}>
+        <figure className={`tp-photo tp-photo--hero${hero.whole ? ' tp-photo--whole' : ''}`} onClick={() => setZoom(hero)}>
           <img src={hero.src} alt={hero.caption} decoding="async" />
           <figcaption>
             <span>{hero.caption}</span>
@@ -448,10 +475,29 @@ function StopView({
         ))}
       </div>
 
+      {stop.vs && (
+        // One row of the comparison chart, the two sides next to each other.
+        <div className={`tp-vs card${lit(vsAt)}`}>
+          <div className="tp-vs__say">
+            <Say onClick={() => sayOne(vsAt)} />
+          </div>
+          {[stop.vs.left, stop.vs.right].map((side, k) => (
+            <div key={side.name} className={`tp-vs__side tp-vs__side--${k ? 'right' : 'left'}`}>
+              <b>{side.name}</b>
+              <ul>
+                {side.items.map((it) => (
+                  <li key={it}>{it}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+
       {more.length > 0 && (
         <div className={`tp-gallery tp-gallery--${Math.min(more.length, 3)}`}>
           {more.map((p) => (
-            <figure key={p.src} className="tp-photo" onClick={() => setZoom(p)}>
+            <figure key={p.src} className={`tp-photo${p.whole ? ' tp-photo--whole' : ''}`} onClick={() => setZoom(p)}>
               <img src={p.src} alt={p.caption} loading="lazy" decoding="async" />
               <figcaption>
                 <span>{p.caption}</span>
@@ -569,8 +615,8 @@ interface Run {
   startedAt: number
 }
 
-function newRun(): Run {
-  const order = shuffled(PACK.quiz.map((_, i) => i))
+function newRun(pack: TpPack): Run {
+  const order = shuffled(pack.quiz.map((_, i) => i))
   // The right answer never sits in the same slot twice running (§24ae):
   // "it was the bottom one again" is a pattern, not a fact about tundra.
   let prev = -1
@@ -598,6 +644,7 @@ function Quiz({
   onStudy: (stopId: string) => void
   onLesson: () => void
 }) {
+  const PACK = usePack()
   const [run, setRun] = useState<Run | null>(null)
   const [finished, setFinished] = useState(false)
   const shared = useTestPrepDoc()
@@ -611,7 +658,7 @@ function Quiz({
         onAgain={() => {
           sfx.click()
           setFinished(false)
-          setRun(newRun())
+          setRun(newRun(PACK))
         }}
         onStudy={onStudy}
       />
@@ -691,7 +738,7 @@ function Quiz({
           onClick={() => {
             sfx.click()
             setFinished(false)
-            setRun(newRun())
+            setRun(newRun(PACK))
           }}
         >
           ▶ Start the quiz
@@ -712,6 +759,7 @@ function QuizQuestion({
   onNext: () => void
   onQuit: () => void
 }) {
+  const PACK = usePack()
   const q: TpQuestion = PACK.quiz[run.order[run.i]]
   const slots = run.slots[run.i]
   const shown = slots.map((oi) => q.options[oi])
@@ -813,6 +861,7 @@ function QuizQuestion({
 }
 
 function QuizDone({ run, onAgain, onStudy }: { run: Run; onAgain: () => void; onStudy: (stopId: string) => void }) {
+  const PACK = usePack()
   const missed = run.order
     .map((qi, k) => ({ q: PACK.quiz[qi], ok: run.slots[k][run.picks[k] ?? 0] === 0 }))
     .filter((x) => !x.ok)
@@ -889,6 +938,7 @@ function QuizDone({ run, onAgain, onStudy }: { run: Run; onAgain: () => void; on
 
 /** What Ben has done, read from the shared doc. Only Dad's copy draws it. */
 function KidPanel() {
+  const PACK = usePack()
   const d = useTestPrepDoc()
   const p = d.progress?.[KID_ID]?.[PACK.id]
   const tries = (d.attempts ?? []).filter((a) => a.profileId === KID_ID && a.pack === PACK.id).sort((a, b) => b.at - a.at)
