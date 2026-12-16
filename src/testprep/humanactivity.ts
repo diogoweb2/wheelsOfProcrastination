@@ -1,0 +1,463 @@
+// 🎒 Test Prep (§27) — Grade 7 Science: Human Activity (Ontario, "Interactions
+// in the Environment"), from the two worksheet pages Ben brought home,
+// 2026-12-16 (Complete Canadian Curriculum, pp. 296–297): the eight problems,
+// A to H, that human activity causes in ecosystems, the eight solutions he has
+// to match to them, and the Science Fact on land conservation.
+//
+// Written by hand. Every problem stop runs the same way, so he always knows
+// where he is: what people do, what it harms, then the worksheet's own fix for
+// it (by its number on page 297). The answer key is 1B 2D 3H 4G 5E 6C 7A 8F;
+// 5 (power for a growing city: a dam) and 7 (walking to work: fewer cars, so
+// less air pollution) are the two that are easy to swap, so the "Match the
+// fixes" stop and two quiz questions aim at them. Ontario examples where they
+// exist (Lake Erie, zebra mussels, Sudbury). Every photo is a Wikimedia Commons
+// file, shrunk to ≤600 px webp in `public/lessons/ha/` and credited under itself.
+//
+// Quiz rules (§14b's school brief): a scene in his world, it asks him to USE the
+// idea, three options, and the right answer (`options[0]`, shuffled by the
+// screen) is never the longest. No arrows in spoken text: speak.ts reads "→" as
+// "becomes".
+import type { TpPack, TpPhoto } from './types'
+
+const P = (file: string, caption: string, credit: string, whole = false): TpPhoto => ({
+  src: `/lessons/ha/${file}.webp`,
+  caption,
+  credit,
+  ...(whole ? { whole } : {}),
+})
+
+const PROBLEMS = 'The 8 problems'
+const SOLUTIONS = 'Solutions'
+
+export const HUMAN_ACTIVITY: TpPack = {
+  id: 'ha',
+  tab: 'humans',
+  title: 'Human Activity',
+  subject: 'Science · Grade 7',
+  emoji: '🏭',
+  blurb: 'How people harm ecosystems, problems A to H, and the fix that matches each one. Your two worksheet pages, one stop at a time.',
+  stops: [
+    // --- The 8 problems --------------------------------------------------------
+    {
+      id: 'intro',
+      part: PROBLEMS,
+      emoji: '🌍',
+      title: 'Humans change ecosystems',
+      photos: [
+        P('ha-chimneys', 'A power plant in New Mexico, before filters were put on its smoke. Air pollution like this is problem A.', 'U.S. National Park Service · public domain'),
+      ],
+      lines: [
+        'Human activity means the things people do: building, farming, making things, travelling and using water.',
+        'Human activity can harm ecosystems. Your worksheet calls this a negative impact.',
+        'Page 296 lists 8 problems, from A to H. Page 297 lists 8 solutions to match with them.',
+        'The good news: we can reduce the harm, and even reverse it. Reduce means make it smaller. Reverse means undo it.',
+        'Each stop shows one problem: what people do, what it harms, and the solution from your worksheet that fixes it.',
+      ],
+      diagrams: ['problems'],
+      remember: 'Human activity can harm ecosystems, but we can reduce, and even reverse, the harm.',
+    },
+    {
+      id: 'acid',
+      part: PROBLEMS,
+      emoji: '🌧️',
+      title: 'A · Air pollution and acid rain',
+      photos: [
+        P('ha-mitchell', 'Mount Mitchell, North Carolina. Acid rain, along with an invasive insect, killed many of the trees on this mountain.', 'SquareWave · CC BY-SA 3.0'),
+        P('ha-exhaust', 'Smoke from a truck. Cars and trucks burn fuel and pollute the air.', 'U.S. EPA · public domain', true),
+        P('ha-bikes', 'Biking to work in Amsterdam: no fuel burned, no air pollution.', 'niputaidea · CC BY 2.0'),
+      ],
+      lines: [
+        'Factories, power plants and cars burn fuels like coal, oil and gas.',
+        'Their smoke puts polluting gases into the air.',
+        'In the clouds, the gases mix with water and become acids. They fall back down as acid rain, a form of precipitation. It can be rain, snow or fog.',
+        'Acid rain harms forests and other plants. It also makes lakes too acidic for fish and frogs.',
+        'The fix, solution number 7: A&M Company gives staff a reward if they walk to work, or travel in eco-friendly ways. Fewer cars means less air pollution, so less acid rain.',
+      ],
+      diagrams: ['acidrain'],
+      video: {
+        youtube: '1PDjVDIrFec',
+        title: 'What is Acid Rain?',
+        by: 'National Geographic',
+        seconds: 119,
+        watchFor: 'what turns normal rain into acid rain, and what it harms.',
+      },
+      remember: 'A: air pollution from factories and cars causes acid rain, which harms forests and plants. Fix: walk, bike or take the bus (number 7).',
+    },
+    {
+      id: 'mud',
+      part: PROBLEMS,
+      emoji: '🪵',
+      title: 'B · Mud in the streams',
+      photos: [
+        P('ha-clearcut', 'A clearcut in Oregon: every tree on that hillside was logged. With no roots to hold it, the soil can wash away.', 'Walter Siegmund · CC BY-SA 3.0'),
+        P('ha-silt', 'A silt fence at a construction site. It stops mud from washing into streams.', 'U.S. EPA · public domain'),
+        P('ha-redd', 'Sockeye salmon laying their eggs in clean gravel: their spawning grounds.', 'Olympic National Park · public domain'),
+        P('ha-buffer', 'Trees and grass left along a creek in Iowa. Their roots hold the soil of the banks.', 'USDA · public domain', true),
+      ],
+      lines: [
+        'Construction and logging remove the plants and trees whose roots hold the soil in place.',
+        'When it rains, the bare soil washes into nearby streams. This soil in the water is called sediment.',
+        'Sediment clogs fish gills, so they cannot breathe. They suffocate.',
+        'It also covers the gravel where fish lay their eggs, called their spawning grounds, so the eggs die.',
+        'The fix, solution number 1: the town of Remington passed a law that limits building near streams and protects the plants on the banks.',
+      ],
+      diagrams: ['sediment'],
+      remember: 'B: construction and logging put sediment in streams, suffocating fish and destroying spawning grounds. Fix: protect the plants on stream banks (number 1).',
+    },
+    {
+      id: 'groundwater',
+      part: PROBLEMS,
+      emoji: '💧',
+      title: 'C · Groundwater used up',
+      photos: [
+        P('ha-pivot', 'Round fields in Kansas, seen from space. Each circle is watered with groundwater, pumped up faster than the rain can refill it.', 'NASA · public domain', true),
+        P('ha-toilet', 'A dual-flush toilet: a small button for a small flush. It saves water.', 'Eugenio Hansen, OFS · CC BY-SA 3.0', true),
+      ],
+      lines: [
+        'Groundwater is water stored underground, in the gaps between soil, sand and rock.',
+        'People pump it up with wells, for drinking, farming and factories. Many homes in the Ontario countryside drink well water.',
+        'Rain refills groundwater, but very slowly. Once it has been used up, it may take hundreds of years to replace.',
+        'When we pump too much, wells, streams and wetlands can dry up.',
+        'The fix, solution number 6: the Forest family put a water-saving device on their toilet. An old toilet can use 20 litres in one flush!',
+      ],
+      diagrams: ['aquifer', 'pumping'],
+      video: {
+        youtube: 'zyHtkDCwQUw',
+        title: 'What is Groundwater?',
+        by: 'MooMooMath and Science',
+        seconds: 148,
+        watchFor: 'where groundwater hides: in the gaps between rocks and sediment.',
+      },
+      remember: 'C: groundwater used up by overuse may take hundreds of years to replace. Fix: save water, like a water-saving toilet (number 6).',
+    },
+    {
+      id: 'fertilizer',
+      part: PROBLEMS,
+      emoji: '🧪',
+      title: 'D · Fertilizer in the lakes',
+      photos: [
+        P('ha-erie', 'Lake Erie from space, in 2011. The green is a giant algae bloom, its worst in decades. Ontario is the shore at the top.', 'NASA (Jesse Allen, Robert Simmon) · public domain', true),
+        P('ha-algae', 'A river choked with algae.', 'Felix Andrews · CC BY-SA 3.0', true),
+        P('ha-bee', 'A honey bee collecting pollen. Farms without chemical sprays attract more bees.', 'Andreas Trepte · CC BY-SA 2.5'),
+      ],
+      lines: [
+        'Farmers spread chemical fertilizers on their fields to help crops grow.',
+        'Rain carries the extra fertilizer through the soil and into lakes and rivers. Your worksheet calls this leaching.',
+        'In the water, the fertilizer feeds algae, and they grow out of control. This is an algae bloom.',
+        'When the algae die, decomposers break them down and use up the oxygen in the water. The fish suffocate.',
+        'The fix, solution number 2: BeeCome Farms switched to organic farming, with no chemical fertilizers. Bonus: more pollinating bees!',
+      ],
+      diagrams: ['bloom'],
+      video: {
+        youtube: '6LAT1gLMPu4',
+        title: 'What Is Eutrophication?',
+        by: 'FuseSchool',
+        seconds: 114,
+        watchFor: 'why the fish die AFTER the algae die.',
+      },
+      remember: 'D: chemical fertilizers from farms leach into lakes and rivers and cause algae blooms. Fix: organic farming (number 2).',
+    },
+    {
+      id: 'dam',
+      part: PROBLEMS,
+      emoji: '🌊',
+      title: 'E · Dams flood the land',
+      photos: [
+        P('ha-manic5', 'The Daniel-Johnson Dam, also called Manic-5, in Québec. It was built to make electricity.', 'Hayden Soloviev · CC BY 4.0'),
+        P('ha-manicres', "The dam's reservoir, seen from space. Its water flooded the land and joined two lakes into this ring, about 70 km across.", 'ESA, Copernicus Sentinel-2 · CC BY-SA 3.0 IGO', true),
+        P('ha-ladder', 'A fish ladder at the Bonneville Dam, USA: steps of water that let fish swim upstream past the dam.', 'Fishkop · CC BY-SA 3.0'),
+      ],
+      lines: [
+        'A dam is a wall built across a river. Many dams make electricity, called hydroelectric power.',
+        'The water backs up behind the dam into a huge lake, called a reservoir.',
+        'It floods large areas of land: forests, wetlands, even towns. The animals living there are forced to leave, or they die.',
+        'A dam also blocks the fish that swim up the river to lay their eggs.',
+        'The fix, solution number 5: Sand City is doing environmental impact studies before deciding how to make power for its growing population. A study checks what each choice would harm, before anything is built.',
+      ],
+      diagrams: ['flood'],
+      video: {
+        youtube: 'e08Guxqw-3s',
+        title: 'How Dams Impact Our Ecosystem',
+        by: 'California Department of Fish and Wildlife',
+        seconds: 168,
+        watchFor: 'one way a dam harms the river, and one way it helps people.',
+      },
+      remember: 'E: a dam floods large areas of land, forcing animals to leave or die. Fix: study the impacts before choosing how to make power (number 5).',
+    },
+    {
+      id: 'invasive',
+      part: PROBLEMS,
+      emoji: '🐚',
+      title: 'F · Invasive species',
+      photos: [
+        P('ha-mussel', 'A zebra mussel, from Europe. It reached the Great Lakes in the 1980s, in water carried by ships, and now covers rocks, pipes and native mussels.', 'Smithsonian Environmental Research Center · CC BY 2.0'),
+        P('ha-loosestrife', 'Purple loosestrife: a pretty garden flower from Europe that takes over Ontario wetlands.', 'Ivar Leidus · CC BY-SA 3.0', true),
+        P('ha-ash', 'The emerald ash borer, a beetle from Asia. It has killed millions of ash trees in Ontario.', 'Pennsylvania DCNR · CC BY 3.0 US', true),
+        P('ha-beagle', "A detector dog sniffs travellers' bags for plants, fruit and meat at a U.S. airport. Canada's border officers use dogs like this too.", 'James Tourtellotte, U.S. CBP · public domain', true),
+      ],
+      lines: [
+        'A native species belongs in an ecosystem. A non-native species was brought there from somewhere else, by people.',
+        'In its new home, it may have no predators or diseases to keep it in check. So it spreads fast.',
+        'When the native plants and animals cannot compete with the newcomer for food, space and light, it has become an invasive species.',
+        'Ontario examples: zebra mussels, purple loosestrife and the emerald ash borer.',
+        'The fix, solution number 8: at the airport, Lydia was not allowed to bring home the plants she bought while travelling. They could have become invasive here.',
+      ],
+      diagrams: ['invader'],
+      video: {
+        youtube: 'gYNAtw1c7hI',
+        title: 'Invasive Species 101',
+        by: 'National Geographic',
+        seconds: 212,
+        watchFor: 'how invasive species get to a new place, and how we can stop them.',
+      },
+      remember: 'F: a non-native species can become invasive, and native species cannot compete with it. Fix: no plants or animals brought home from trips (number 8).',
+    },
+    {
+      id: 'waste',
+      part: PROBLEMS,
+      emoji: '🗑️',
+      title: 'G · Industrial waste',
+      photos: [
+        P('ha-landfill', 'A landfill in Dryden, Ontario. Most of our garbage is buried in places like this.', 'Michelle Arseneault · CC BY-SA 3.0'),
+        P('ha-berkeley', 'The Berkeley Pit in Montana: an old copper mine full of poisonous, acidic water. Waste like this is very hard to clean up.', 'TravelingOtter · CC BY-SA 2.0'),
+        P('ha-upcycle', 'A stool made from old cans: reused instead of thrown away.', 'Victor Grigas · CC BY-SA 3.0', true),
+        P('ha-bins', 'Blue recycling boxes out at the curb.', 'Benchill · CC BY-SA 3.0', true),
+      ],
+      lines: [
+        'Manufacturing means making goods in factories: clothes, phones, toys, cars.',
+        'Making goods creates industrial waste: leftover chemicals, scraps and sludge.',
+        'It is difficult to dispose of. Some of it is poisonous, and if it is buried or dumped, it can pollute the soil and the water.',
+        'The more new things we buy, the more goods are made, and the more waste there is.',
+        'The fix, solution number 4: Margaret always uses recycled items, and her friends enjoy her homemade gifts. Reduce, reuse, recycle!',
+      ],
+      diagrams: ['waste'],
+      remember: 'G: manufacturing goods creates industrial waste that is difficult to dispose of. Fix: reduce, reuse, recycle (number 4).',
+    },
+    {
+      id: 'transport',
+      part: PROBLEMS,
+      emoji: '🚚',
+      title: 'H · Food that travels far',
+      photos: [
+        P('ha-foodmiles', 'A grocery truck on the highway. Most of our food rides hundreds of kilometres to reach us.', 'Caroline Tandy · CC BY-SA 2.0'),
+        P('ha-market', "A farmers' market: food grown close by, sold by the farmers themselves.", 'Scott Stevenson · CC BY-SA 2.5'),
+      ],
+      lines: [
+        'Transportation pollution is a serious problem.',
+        'Most of the food we eat has been transported hundreds of kilometres, by truck, train, ship or plane.',
+        'They all burn fuel and pollute the air. Strawberries in January may come all the way from Mexico!',
+        'The distance food travels to reach you is called food miles.',
+        "The fix, solution number 3: the Wests do most of their grocery shopping at the local farmers' market. Local food travels a short way.",
+      ],
+      diagrams: ['miles'],
+      remember: 'H: most food is transported hundreds of kilometres, and transport pollutes. Fix: buy local food (number 3).',
+    },
+
+    // --- Solutions -------------------------------------------------------------
+    {
+      id: 'match',
+      part: SOLUTIONS,
+      emoji: '🧩',
+      title: 'Match the fixes',
+      photos: [],
+      lines: [
+        'Part B of your worksheet: match each solution with the problem it solves.',
+        'Ask yourself: what does this solution stop? Then find the problem that matches.',
+        'Two are easy to mix up. Number 5 is about making POWER for a city. Dams make power, so it matches E.',
+        'Number 7 is about getting to work. Fewer CARS means less air pollution, so it matches A, not H. H is about food travelling far.',
+        'Guess each card, then tap it to check.',
+      ],
+      diagrams: ['fixes'],
+      remember: '1 B, 2 D, 3 H, 4 G, 5 E, 6 C, 7 A, 8 F. Power for a city is the dam (E); walking to work is air pollution (A).',
+    },
+    {
+      id: 'reverse',
+      part: SOLUTIONS,
+      emoji: '🌱',
+      title: 'Reduce, and even reverse',
+      photos: [
+        P('ha-killarney', "Killarney Park, near Sudbury. Acid rain from Sudbury's smelters once harmed many of its lakes. Since the pollution was cut, many are slowly recovering.", 'Jason Wong · CC BY-SA 4.0'),
+        P('ha-superstack', "The Superstack in Sudbury, Ontario, 381 metres tall. Its smelter's pollution has been cut a lot since the 1970s.", 'P199 · public domain'),
+        P('ha-algonquin', "Algonquin Park became Ontario's first provincial park in 1893. Its land is protected.", 'Ptrbnsn · CC BY-SA 3.0'),
+      ],
+      lines: [
+        'Reduce means make the harm smaller. Reverse means undo it.',
+        'Sudbury, Ontario, was once one of the most polluted places in Canada. Smelter smoke and acid rain left its hills bare and black.',
+        'The smelters cut their pollution. Then people spread crushed limestone to fix the acid soil, and planted millions of trees.',
+        'Today, much of the land is green again. The harm was reversed!',
+        'Science Fact, from your worksheet: land conservation is one way of protecting ecosystems from human activities. It means protecting land, in parks and conservation areas.',
+      ],
+      video: {
+        youtube: 'C6F5ouWCJ0w',
+        title: 'Acid Rain Explained: The Story of Sudbury',
+        by: 'Planet Pals Learning',
+        seconds: 181,
+        watchFor: 'how the people of Sudbury healed the land.',
+      },
+      remember: 'We can reduce the harm (pollute less) and even reverse it (Sudbury planted millions of trees). Land conservation protects ecosystems.',
+    },
+  ],
+
+  quiz: [
+    {
+      id: 'ha-q1',
+      stop: 'acid',
+      who: 'nami',
+      q: 'Nami flies over a mountain where many trees are dead and bare. Upwind are big factories and a busy highway. What most likely hurt the trees?',
+      options: ['Acid rain', 'Too much sunshine', 'Hungry deer in the winter'],
+      why: 'Air pollution from factories and cars causes acid rain, which harms forests and other plants.',
+    },
+    {
+      id: 'ha-q2',
+      stop: 'acid',
+      who: 'franky',
+      q: 'Franky wants to know how acid rain is made. Which answer is right?',
+      options: ['Air pollution mixes with clouds', 'Salt from the ocean is blown inland', 'Trees give off too much oxygen'],
+      why: 'Gases from burning fuel go up into the air, mix with the water in the clouds and become acids. Then they fall as acid rain.',
+    },
+    {
+      id: 'ha-q3',
+      stop: 'match',
+      who: 'usopp',
+      q: "Usopp's shipyard gives a prize to every worker who walks or bikes to work. Which problem on the sheet does this help most?",
+      options: ['Air pollution and acid rain', 'Invasive species at airports', 'Groundwater that gets used up'],
+      why: 'Walking or biking means fewer cars on the road, so less air pollution and less acid rain. That is solution 7, matched with problem A.',
+    },
+    {
+      id: 'ha-q4',
+      stop: 'mud',
+      who: 'zoro',
+      q: 'Zoro (lost again) walks past a hillside that was just logged. After a big rain, the stream below turns brown and the fish are gone. What happened?',
+      options: ['Mud washed into the stream', 'The fish all left to eat elsewhere', 'Acid rain turned the water brown'],
+      why: 'With the trees gone, no roots held the soil. Rain washed it into the stream as sediment, which suffocates fish.',
+    },
+    {
+      id: 'ha-q5',
+      stop: 'mud',
+      who: 'jinbe',
+      q: 'Jinbe, a fish-man, cares about fish eggs. Why is sediment so bad for spawning grounds?',
+      options: ['It buries the eggs', 'It makes the water too salty', 'It heats the stream until it boils'],
+      why: 'Sediment covers the gravel where fish lay their eggs, so the eggs die. That is how it destroys spawning grounds.',
+    },
+    {
+      id: 'ha-q6',
+      stop: 'mud',
+      who: 'luffy',
+      q: "Luffy's village passes a law: no building near the stream, and keep all the plants on its banks. Which problem does it solve?",
+      options: ['Sediment in streams', 'Food that travels far', 'Waste from factories'],
+      why: 'Plants on the banks hold the soil, so less sediment washes into the stream. That is solution 1, matched with problem B.',
+    },
+    {
+      id: 'ha-q7',
+      stop: 'groundwater',
+      who: 'chopper',
+      q: 'Chopper pumps water from a deep well at a farm in the countryside. Where does that water come from?',
+      options: ['Groundwater', 'Rain caught on the roof', 'The ocean, through long pipes'],
+      why: 'A well pumps up groundwater: water stored underground in the gaps between soil, sand and rock.',
+    },
+    {
+      id: 'ha-q8',
+      stop: 'groundwater',
+      who: 'nami',
+      q: 'A town pumps up its groundwater much faster than rain can refill it. Nami warns them. Why?',
+      options: ['It may take hundreds of years to refill', 'Pumped groundwater turns into acid rain', 'The pumps bring invasive species to the lake'],
+      why: 'Groundwater refills very slowly. Once it is used up, it may take hundreds of years to replace.',
+    },
+    {
+      id: 'ha-q9',
+      stop: 'groundwater',
+      who: 'brook',
+      q: 'Brook finds out his old toilet uses 20 litres every flush! He puts in a water-saving one. Which problem does that help?',
+      options: ['Overused groundwater', 'Mud in the spawning grounds', 'Algae blooms in the lakes'],
+      why: 'Using less water means less groundwater pumped up. That is solution 6, matched with problem C.',
+    },
+    {
+      id: 'ha-q10',
+      stop: 'fertilizer',
+      who: 'sanji',
+      q: 'Sanji sees that a lake next to big farm fields has turned bright green after a rainy spring. What washed into it?',
+      options: ['Chemical fertilizer', 'Sand from a construction site', 'Water from a hydro dam'],
+      why: 'Fertilizer from farm fields leaches into lakes and feeds the algae, which grow out of control: an algae bloom.',
+    },
+    {
+      id: 'ha-q11',
+      stop: 'fertilizer',
+      who: 'robin',
+      q: 'Robin explains why fish die after an algae bloom. What runs out in the lake?',
+      options: ['Oxygen in the water', 'Sunlight on the shore', 'Salt in the lake water'],
+      why: 'When the algae die, decomposers break them down and use up the oxygen in the water, so the fish suffocate.',
+    },
+    {
+      id: 'ha-q12',
+      stop: 'fertilizer',
+      who: 'usopp',
+      q: "Usopp's farm stops using chemical fertilizers and goes organic. Now more bees visit! Which problem does this fix?",
+      options: ['Fertilizer in lakes and rivers', 'Groundwater pumped from wells', 'Transport pollution from trucks'],
+      why: 'No chemical fertilizer means none leaches into the lakes. That is solution 2, matched with problem D.',
+    },
+    {
+      id: 'ha-q13',
+      stop: 'dam',
+      who: 'franky',
+      q: 'Franky builds a dam across a river to make electricity. What happens to the land upstream?',
+      options: ['It floods', 'It turns into a desert', 'It becomes a farmers market'],
+      why: 'The water backs up behind the dam into a reservoir, flooding large areas of land. Animals must leave or die.',
+    },
+    {
+      id: 'ha-q14',
+      stop: 'match',
+      who: 'luffy',
+      q: "Luffy's island is growing and needs more power. First, they study what each way of making power would harm. On the sheet, which problem does this match?",
+      options: ['E: a dam flooding land', 'H: food trucks polluting', 'A: cars making acid rain'],
+      why: 'Dams make power. Studying the impacts first, like Sand City (solution 5), helps avoid flooding the land: problem E.',
+    },
+    {
+      id: 'ha-q15',
+      stop: 'invasive',
+      who: 'brook',
+      q: 'Brook brings home a beautiful plant from a trip, and the airport officer takes it away. Why?',
+      options: ['It could become invasive', 'Plants make planes too heavy', 'It needs its own ticket to fly'],
+      why: 'A plant from far away could become an invasive species here, and native plants might not be able to compete with it.',
+    },
+    {
+      id: 'ha-q16',
+      stop: 'invasive',
+      who: 'chopper',
+      q: 'Chopper reads about zebra mussels taking over the Great Lakes. Why did they spread so fast here?',
+      options: ['No predators to stop them', 'They were native to Ontario', 'Acid rain made them grow bigger'],
+      why: 'Zebra mussels are non-native: they came from Europe. Here, nothing eats enough of them to keep them in check.',
+    },
+    {
+      id: 'ha-q17',
+      stop: 'waste',
+      who: 'sanji',
+      q: 'Sanji visits a factory that makes frying pans. Leftover chemicals pile up, and nobody knows a safe place to put them. Which problem is this?',
+      options: ['Industrial waste', 'Invasive species', 'Groundwater overuse'],
+      why: 'Manufacturing goods creates industrial waste that is difficult to dispose of. That is problem G.',
+    },
+    {
+      id: 'ha-q18',
+      stop: 'transport',
+      who: 'zoro',
+      q: 'Zoro buys apples from a farm 5 km away (it takes him 3 days to find it) instead of apples shipped from another continent. Which problem does that help?',
+      options: ['Transport pollution', 'Fertilizer leaching into lakes', 'Zebra mussels in the lakes'],
+      why: 'Local food travels a short way, so less fuel is burned. Like the Wests (solution 3), it matches problem H.',
+    },
+    {
+      id: 'ha-q19',
+      stop: 'reverse',
+      who: 'robin',
+      q: 'Sudbury cut its smelter pollution, then planted millions of trees on its bare hills. What did planting the trees do to the harm?',
+      options: ['Reversed it (undid it)', 'Made it much worse', 'Moved it to a new place'],
+      why: 'Reduce means make the harm smaller; reverse means undo it. Turning bare hills green again reversed the harm.',
+    },
+    {
+      id: 'ha-q20',
+      stop: 'reverse',
+      who: 'jinbe',
+      q: 'Jinbe wants to protect a wetland from human activity for good. Which way does the Science Fact on the sheet give?',
+      options: ['Land conservation', 'Building a dam there', 'Bringing in new species'],
+      why: 'Land conservation, protecting land in parks and conservation areas, is one way of protecting ecosystems from human activities.',
+    },
+  ],
+}

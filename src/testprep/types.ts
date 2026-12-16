@@ -42,6 +42,17 @@ export type TpDiagramId =
   | 'duties' // tap: the seigneur's job or the habitant's?
   | 'chart' // the habitants and the Haudenosaunee, row by row
   | 'venn' // what they shared, what only one of them did
+  | 'problems' // the worksheet's 8 problems, A to H: tap one to go to it
+  | 'acidrain' // each problem as cause → effect, ending in its worksheet fix…
+  | 'sediment'
+  | 'pumping'
+  | 'bloom'
+  | 'flood'
+  | 'invader'
+  | 'waste'
+  | 'miles'
+  | 'aquifer' // the ground cut open: a well down to the groundwater
+  | 'fixes' // tap: which problem does each worksheet solution solve?
 
 /** One ecosystem's ID card: the same five rows every time, so they compare. */
 export interface TpFacts {

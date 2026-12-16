@@ -49,6 +49,21 @@ export function TpDiagram({
       return <Chart />
     case 'venn':
       return <Venn />
+    case 'problems':
+      return <Problems photoOf={photoOf} onJump={onJump} />
+    case 'acidrain':
+    case 'sediment':
+    case 'pumping':
+    case 'bloom':
+    case 'flood':
+    case 'invader':
+    case 'waste':
+    case 'miles':
+      return <Effects id={id} />
+    case 'aquifer':
+      return <Aquifer />
+    case 'fixes':
+      return <Fixes />
   }
 }
 
@@ -596,3 +611,239 @@ function Venn() {
   )
 }
 
+
+// --- Human Activity (§27): the worksheet's 8 problems and their 8 fixes -------------
+
+const PROBLEMS: [string, string, string, string][] = [
+  ['acid', 'A', 'Acid rain', 'air pollution from factories and cars'],
+  ['mud', 'B', 'Mud in streams', 'from construction and logging'],
+  ['groundwater', 'C', 'Groundwater used up', 'hundreds of years to refill'],
+  ['fertilizer', 'D', 'Fertilizer in lakes', 'washed off farm fields'],
+  ['dam', 'E', 'Dams flood land', 'animals leave or die'],
+  ['invasive', 'F', 'Invasive species', 'newcomers take over'],
+  ['waste', 'G', 'Industrial waste', 'hard to get rid of'],
+  ['transport', 'H', 'Food that travels far', 'trucks burn fuel'],
+]
+
+function Problems({ photoOf, onJump }: { photoOf?: (id: string) => string | undefined; onJump?: (id: string) => void }) {
+  return (
+    <div className="tp-compare">
+      {PROBLEMS.map(([id, letter, name, line], i) => (
+        <button
+          key={id}
+          className="tp-compare__card tp-problems__card"
+          style={{ animationDelay: `${i * 70}ms` }}
+          onClick={() => {
+            sfx.click()
+            onJump?.(id)
+          }}
+        >
+          <span className="tp-problems__letter">{letter}</span>
+          {photoOf?.(id) && <img src={photoOf(id)} alt="" loading="lazy" decoding="async" />}
+          <b>{name}</b>
+          <span>{line}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+type EffectId = 'acidrain' | 'sediment' | 'pumping' | 'bloom' | 'flood' | 'invader' | 'waste' | 'miles'
+
+/** Each problem, cause first, as a row of cards — then the worksheet fix. */
+const EFFECTS: Record<EffectId, { letter: string; steps: [string, string, string][]; fix: string }> = {
+  acidrain: {
+    letter: 'A',
+    steps: [
+      ['🏭', 'Factories + cars', 'burn fuel'],
+      ['💨', 'Smoke', 'goes up into the air'],
+      ['☁️', 'Clouds', 'pollution mixes with water'],
+      ['🌧️', 'Acid rain', 'falls on the land'],
+      ['🥀', 'Harm', 'trees, plants, lakes'],
+    ],
+    fix: '#7: walk, bike or take the bus (A&M Company)',
+  },
+  sediment: {
+    letter: 'B',
+    steps: [
+      ['🪓', 'Logging + building', 'remove the plants'],
+      ['🟫', 'Bare soil', 'no roots to hold it'],
+      ['🌧️', 'Rain', 'washes it away'],
+      ['🏞️', 'Muddy stream', 'full of sediment'],
+      ['🐟', 'Fish', 'suffocate, eggs buried'],
+    ],
+    fix: '#1: protect the plants on stream banks (Remington)',
+  },
+  pumping: {
+    letter: 'C',
+    steps: [
+      ['🚰', 'Wells pump', 'homes, farms, factories'],
+      ['⬇️', 'Water table drops', 'faster than it refills'],
+      ['🐢', 'Slow refill', 'hundreds of years'],
+      ['🏜️', 'Dry', 'wells, streams, wetlands'],
+    ],
+    fix: '#6: save water, like a water-saving toilet (the Forest family)',
+  },
+  bloom: {
+    letter: 'D',
+    steps: [
+      ['🧪', 'Fertilizer', 'on farm fields'],
+      ['🌧️', 'Rain', 'washes it into lakes'],
+      ['🟢', 'Algae bloom', 'algae grow out of control'],
+      ['🦠', 'Algae die', 'decomposers use up oxygen'],
+      ['🐟', 'Fish', 'suffocate'],
+    ],
+    fix: '#2: organic farming, no chemical fertilizers (BeeCome Farms)',
+  },
+  flood: {
+    letter: 'E',
+    steps: [
+      ['🧱', 'Dam', 'blocks the river'],
+      ['🌊', 'Reservoir', 'the water backs up'],
+      ['🌲', 'Flooded land', 'forests, wetlands, homes'],
+      ['🦌', 'Animals', 'leave or die'],
+    ],
+    fix: '#5: study the impacts before choosing how to make power (Sand City)',
+  },
+  invader: {
+    letter: 'F',
+    steps: [
+      ['✈️', 'Brought in', 'by people, from far away'],
+      ['🚫', 'No enemies', 'no predators here'],
+      ['📈', 'Spreads fast', 'takes food, space, light'],
+      ['🥀', 'Natives lose', "they can't compete"],
+    ],
+    fix: "#8: don't bring plants or animals home from a trip (Lydia)",
+  },
+  waste: {
+    letter: 'G',
+    steps: [
+      ['🏭', 'Factories', 'make our goods'],
+      ['🛢️', 'Leftovers', 'chemicals, scraps, sludge'],
+      ['🗑️', 'Hard to get rid of', 'some are poisonous'],
+      ['☠️', 'Pollution', 'in soil and water'],
+    ],
+    fix: '#4: reduce, reuse, recycle (Margaret)',
+  },
+  miles: {
+    letter: 'H',
+    steps: [
+      ['🍓', 'Grown far away', 'another country'],
+      ['🚚', 'Trucks, ships, planes', 'hundreds of km'],
+      ['💨', 'Burning fuel', 'pollutes the air'],
+      ['🍽️', 'Your plate', 'at last!'],
+    ],
+    fix: "#3: buy local food (the Wests, at the farmers' market)",
+  },
+}
+
+function Effects({ id }: { id: EffectId }) {
+  const { letter, steps, fix } = EFFECTS[id]
+  return (
+    <div className="tp-chain tp-effects">
+      <div className="tp-effects__tag">Problem {letter}: how it happens</div>
+      {steps.map(([emoji, name, eg], i) => (
+        <div key={name} className="tp-chain__step" style={{ animationDelay: `${i * 180}ms` }}>
+          {i > 0 && (
+            <span className="tp-chain__arrow" aria-hidden>
+              →
+            </span>
+          )}
+          <span className="tp-chain__card">
+            <span className="tp-chain__emoji">{emoji}</span>
+            <b>{name}</b>
+            <small>{eg}</small>
+          </span>
+        </div>
+      ))}
+      <div className="tp-effects__fix">✅ Fix {fix}</div>
+    </div>
+  )
+}
+
+function Aquifer() {
+  // The ground cut open: rain soaking down, the water table, a well.
+  const grains = Array.from({ length: 36 }, (_, i) => [14 + (i % 12) * 29 + (Math.floor(i / 12) % 2) * 14, 150 + Math.floor(i / 12) * 16])
+  return (
+    <svg className="tp-svg" viewBox="0 0 360 236" role="img" aria-label="Underground: soil, the water table, groundwater, and a well pumping it up">
+      <rect x="0" y="66" width="360" height="8" fill="#4f9a4f" />
+      <rect x="0" y="74" width="360" height="62" fill="#8b6b45" />
+      <rect className="tp-aq__water" x="0" y="136" width="360" height="66" fill="#2e63a4" />
+      {grains.map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="4" fill="#c9a66b" opacity="0.75" />
+      ))}
+      <rect x="0" y="202" width="360" height="34" fill="#5b5f66" />
+      <line x1="0" y1="136" x2="360" y2="136" stroke="#9adcff" strokeWidth="2.5" strokeDasharray="8 5" />
+      {/* the house and its well */}
+      <rect x="28" y="40" width="40" height="26" fill="#f3e6cc" />
+      <path d="M22 40 L48 22 L74 40 Z" fill="#8b3a2b" />
+      <rect x="92" y="44" width="7" height="146" fill="#cfd5dd" />
+      <path d="M86 44 H112 M106 44 V36" stroke="#cfd5dd" strokeWidth="4" />
+      <text className="tp-svg__label tp-svg__label--blue" x="106" y="186">↑ pumped up</text>
+      <text className="tp-svg__label" x="106" y="100">well</text>
+      {/* rain, soaking down slowly */}
+      {[230, 262, 294, 326].map((x, i) => (
+        <path key={x} className="tp-aq__drop" style={{ animationDelay: `${i * 300}ms` }} d={`M${x} 6 v14 M${x - 8} 24 v12`} stroke="#9adcff" strokeWidth="2" />
+      ))}
+      {[240, 300].map((x, i) => (
+        <path key={x} className="tp-water__arrow" style={{ animationDelay: `${600 + i * 300}ms` }} d={`M${x} 78 V128`} stroke="#9adcff" markerEnd="url(#tp-aq-arrow)" />
+      ))}
+      <defs>
+        <marker id="tp-aq-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#9adcff" />
+        </marker>
+      </defs>
+      <text className="tp-svg__label" x="270" y="56" textAnchor="middle">rain soaks in, slowly</text>
+      <text className="tp-svg__label tp-svg__label--blue" x="110" y="130">water table</text>
+      <text className="tp-svg__label" x="262" y="190" textAnchor="middle">groundwater (aquifer)</text>
+      <text className="tp-svg__label tp-svg__label--muted" x="232" y="226" textAnchor="middle">solid rock</text>
+    </svg>
+  )
+}
+
+const FIXES: { n: number; emoji: string; text: string; letter: string; problem: string; why: string }[] = [
+  { n: 1, emoji: '🏞️', text: 'Remington protects the plants on stream banks', letter: 'B', problem: 'mud in streams', why: 'Roots hold the soil, so less mud washes in.' },
+  { n: 2, emoji: '🐝', text: 'BeeCome Farms goes organic', letter: 'D', problem: 'fertilizer in lakes', why: 'No chemical fertilizer to wash into the lakes.' },
+  { n: 3, emoji: '🧺', text: "The Wests shop at the farmers' market", letter: 'H', problem: 'food that travels far', why: 'Local food travels a short way, so less fuel is burned.' },
+  { n: 4, emoji: '🎁', text: 'Margaret makes gifts from recycled items', letter: 'G', problem: 'industrial waste', why: 'Fewer new goods made means less factory waste.' },
+  { n: 5, emoji: '⚡', text: 'Sand City studies every way to make power', letter: 'E', problem: 'dams flood land', why: 'Dams make power. The study checks the harm before anything is built.' },
+  { n: 6, emoji: '🚽', text: 'The Forest family gets a water-saving toilet', letter: 'C', problem: 'groundwater used up', why: 'Less water used means less groundwater pumped up.' },
+  { n: 7, emoji: '🚶', text: 'A&M rewards staff who walk to work', letter: 'A', problem: 'air pollution, acid rain', why: 'Fewer cars means less air pollution, so less acid rain.' },
+  { n: 8, emoji: '✈️', text: "Lydia can't bring her plants home", letter: 'F', problem: 'invasive species', why: 'Plants from far away could become invasive here.' },
+]
+
+function Fixes() {
+  const [open, setOpen] = useState<Set<number>>(new Set())
+  return (
+    <div className="tp-sort">
+      <p className="tp-sort__ask">Guess the letter first, then tap: which problem does it solve?</p>
+      <div className="tp-sort__grid tp-sort__grid--wide">
+        {FIXES.map((f, i) => {
+          const shown = open.has(i)
+          return (
+            <button
+              key={f.n}
+              className={`tp-sort__card tp-fixes__card${shown ? ' is-bio' : ''}`}
+              onClick={() => {
+                sfx.click()
+                setOpen((o) => new Set(o).add(i))
+                speak(`Number ${f.n}, ${f.text}: problem ${f.letter}, ${f.problem}. ${f.why}`)
+              }}
+            >
+              <span className="tp-fixes__n">#{f.n}</span>
+              <span className="tp-sort__emoji">{f.emoji}</span>
+              <span className="tp-sort__name">{f.text}</span>
+              <span className="tp-sort__verdict">
+                {shown ? `${f.letter} · ${f.problem}` : '?'}
+                {shown && <small>{f.why}</small>}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      <p className="muted tp-sort__count">
+        {open.size === FIXES.length ? '✅ All 8 matched!' : `${open.size} of ${FIXES.length} flipped`}
+      </p>
+    </div>
+  )
+}

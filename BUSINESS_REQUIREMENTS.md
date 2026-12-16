@@ -1,7 +1,7 @@
 # Wheels of Procrastination — Business Requirements
 
 > Living document. Update this file whenever a rule changes. The code should always match this doc.
-> Last updated: 2026-12-15
+> Last updated: 2026-12-16
 
 ## 1. Concept
 
@@ -44,7 +44,7 @@ The app is organised like a phone, not like a tab bar. There is **no global tab 
 | 🔴 **Checkers** *(in 🎮 Games)* | Play · Pieces · How to |
 | 🚢 **Sea Battle** *(in 🎮 Games)* | Play · Fleet · How to |
 | 💪 **Gym** | Train · Stats · Gear · Coach |
-| 🎒 **Test Prep** *(one page pair per school test, §27)* | History · Hist quiz · Science · Sci quiz |
+| 🎒 **Test Prep** *(one page pair per school test, §27)* | Humans · Hum quiz · History · Hist quiz · Science · Sci quiz |
 | ✍️ **Essays** | *Ben:* Write · Ideas · Words · Marked — *Diogo:* Desk · Red pen · Topics · Words · Marked |
 | 💡 **Ideas** | Open · Done · New |
 | 🕐 **Clocks** | Clocks *(single page)* |
@@ -2505,10 +2505,11 @@ He brings home the list of what a test covers. This app turns that list into **o
 
 | Test | Lesson | Quiz | Pack |
 |---|---|---|---|
+| 🏭 Science — Human Activity (from the sheets of 2026-12-16) | `/testprep/humans` | `/testprep/humans-quiz` | `ha` · `src/testprep/humanactivity.ts` |
 | 🏰 History — Daily Life in Early Canada (test 2026-12-16) | `/testprep/history` | `/testprep/history-quiz` | `nf` · `src/testprep/newfrance.ts` |
 | 🌿 Science — Ecosystems | `/testprep/science` | `/testprep/science-quiz` | `eco` · `src/testprep/ecosystems.ts` |
 
-The pack id (`nf`, `eco`) is the storage key for his progress and his quiz attempts; the tab is only the address. (Until 2026-12-15 the science pages were `/testprep/lesson` and `/testprep/quiz`; an old link now lands on the first tab.)
+The pack id (`ha`, `nf`, `eco`) is the storage key for his progress and his quiz attempts; the tab is only the address. (Until 2026-12-15 the science pages were `/testprep/lesson` and `/testprep/quiz`; an old link now lands on the first tab.)
 
 **First pack: Grade 7 Science — Ecosystems** (Ontario, *Interactions in the Environment*), from his sheet of 2026-12-14: what an ecosystem is, the 8 examples (tropical rainforest, temperate forest, grassland, desert, tundra, rivers and streams, coral reefs, mountains), biotic and abiotic elements, limits and sustainability, carrying capacity, biodiversity and the cycling of matter.
 
@@ -2517,6 +2518,12 @@ The pack id (`nf`, `eco`) is the storage key for his progress and his quiz attem
 - *Habitants and Haudenosaunee* — who the Haudenosaunee are, then the sheet's chart one row per stop (gender roles, shelter, food, education, beliefs), each with a **side-by-side box** (`vs` in the pack: the two columns of that chart row, read aloud as one), then **Same and different**: the full chart, a Venn diagram, and the two sentence starters for the written answer ("Both the habitants and the Haudenosaunee…" / "The habitants…, but the Haudenosaunee…").
 - The Haudenosaunee are a living people (Six Nations of the Grand River is in Ontario): no costume clichés, and in the quiz no crewmate *plays* one — the Straw Hats visit and watch.
 - 25 Wikimedia Commons pictures, 482 KB (a 1709 map of the strips, Krieghoff's habitant paintings, a Seneca bark longhouse, the Hiawatha Belt); portraits and drawings are shown whole (`whole`), never cropped. 5 videos, 1:10 to 4:35, 12 minutes in all (Super Simple Sheets ×2, Fenimore Art Museum, New York State Museum, Wisconsin DPI).
+
+**Third pack: Grade 7 Science — Human Activity** (Ontario, *Interactions in the Environment*), from his two worksheet pages of 2026-12-16 (*Complete Canadian Curriculum*, pp. 296–297). **11 stops, about 35 minutes**:
+- *The 8 problems* — an opening stop with the sheet's eight problems as a tappable A–H grid (each card jumps to its stop), then **one stop per problem, always in the same order**: what people do, what it harms, then **the worksheet's own solution for it, by its number** (A acid rain from factories and cars · B sediment from construction and logging · C groundwater overuse · D fertilizer leaching into lakes · E dams flooding land · F invasive species · G industrial waste · H food transported far). Each has a **cause-and-effect row** of cards ending in a green "✅ Fix #n" line; groundwater also gets a drawing of the ground cut open (soil, water table, aquifer, a well).
+- *Solutions* — **Match the fixes**: the eight worksheet solutions as tap-to-flip cards (guess the letter, tap: letter, problem and why). The key is 1B 2D 3H 4G 5E 6C 7A 8F; the stop names the two that are easy to swap (5 is power for a city, so the dam, E; 7 is walking to work, so fewer cars, A — not H), and two quiz questions aim at them. Then **Reduce, and even reverse**: Sudbury (pollution cut, limestone and millions of trees, the land green again) and the sheet's Science Fact on land conservation.
+- Ontario examples where they exist: Lake Erie's algae bloom, zebra mussels, purple loosestrife, the emerald ash borer, a Dryden landfill, Sudbury, Killarney and Algonquin.
+- 29 Wikimedia Commons pictures, 624 KB. 6 videos, 1:54 to 3:32, 16 minutes in all (National Geographic ×2, MooMooMath and Science, FuseSchool, California Department of Fish and Wildlife, Planet Pals Learning).
 
 ### 27a. The lesson (`/testprep/<test>`) — the science pack: 16 stops, about 55 minutes
 
@@ -2544,7 +2551,7 @@ One shared doc, **`app/testPrep`** (not the profile — a pack lives two weeks; 
 
 A new pack is a file — `src/testprep/<name>.ts` (a `TpPack` with its `tab`: stops + 20 questions + photos in `public/lessons/<id>/`, shrunk the same way) — one line at the front of `PACKS` in `src/screens/TestPrepScreen.tsx`, and its two tabs (`<tab>`, `<tab>-quiz`) at the front of the Test Prep entry in `registry.ts`. Written by hand in the session, never by a script that spends the OpenRouter key (CLAUDE.md). The old pack's photos can be deleted once its test is over.
 
-Code: `src/testprep/` (types, `ecosystems.ts`, `newfrance.ts`, `crew.ts`, `diagramSay.ts`, `cloud.ts`), `src/components/testprep/TpDiagram.tsx`, `src/screens/TestPrepScreen.tsx` (lazy-loaded: only a device that opens it downloads it), `public/lessons/eco/`, `public/lessons/nf/`.
+Code: `src/testprep/` (types, `ecosystems.ts`, `newfrance.ts`, `humanactivity.ts`, `crew.ts`, `diagramSay.ts`, `cloud.ts`), `src/components/testprep/TpDiagram.tsx`, `src/screens/TestPrepScreen.tsx` (lazy-loaded: only a device that opens it downloads it), `public/lessons/eco/`, `public/lessons/nf/`, `public/lessons/ha/`.
 
 
 > Keep this document in sync with any rule change — it is the canonical spec for the app's game rules.

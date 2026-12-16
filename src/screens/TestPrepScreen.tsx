@@ -18,6 +18,7 @@ import { TpDiagram } from '../components/testprep/TpDiagram'
 import { DIAGRAM_SAY } from '../testprep/diagramSay'
 import { CREW } from '../testprep/crew'
 import { ECOSYSTEMS } from '../testprep/ecosystems'
+import { HUMAN_ACTIVITY } from '../testprep/humanactivity'
 import { NEW_FRANCE } from '../testprep/newfrance'
 import {
   logTpAttempt,
@@ -33,7 +34,7 @@ import type { TpPack, TpPhoto, TpQuestion, TpStop } from '../testprep/types'
  * Every test, newest first: /testprep opens on the first. The next test is a
  * new pack file, a line here, and its two tabs in registry.ts.
  */
-const PACKS: TpPack[] = [NEW_FRANCE, ECOSYSTEMS]
+const PACKS: TpPack[] = [HUMAN_ACTIVITY, NEW_FRANCE, ECOSYSTEMS]
 /** The test on screen, for every part of the page below the tabs. */
 const PackCtx = createContext<TpPack>(PACKS[0])
 const usePack = () => useContext(PackCtx)
